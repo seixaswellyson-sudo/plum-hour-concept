@@ -423,6 +423,15 @@ gsap.to(o,{v:end,duration:1.3,ease:'power2.out',onUpdate:function(){b.textConten
 document.querySelectorAll('#book .btn.solid, .hero-actions .btn.solid').forEach(function(btn){
 gsap.to(btn,{scale:1.035,duration:1.8,ease:'sine.inOut',yoyo:true,repeat:-1});
 });
+var heroFig=document.querySelector('.hero-figure');
+if(heroFig){
+gsap.fromTo(heroFig,{rotateX:15,scale:1.16,transformPerspective:1200,transformOrigin:'50% 18%'},
+{rotateX:0,scale:1,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+}
+document.querySelectorAll('#grid > *').forEach(function(card,i){
+gsap.fromTo(card,{rotateY:(i%2?7:-7),transformPerspective:900,transformOrigin:'50% 50%'},
+{rotateY:0,ease:'none',scrollTrigger:{trigger:card,start:'top bottom',end:'center 60%',scrub:true}});
+});
 var spot=document.querySelector('#spotlight .spot-media, #spotlight img');
 if(spot){gsap.to(spot,{yPercent:-4,duration:6,ease:'sine.inOut',yoyo:true,repeat:-1});}
 })();
