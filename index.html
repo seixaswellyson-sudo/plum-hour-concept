@@ -533,6 +533,7 @@ var ck=document.getElementById('cookies');
 var seen=false;
 try{seen=!!localStorage.getItem('plum-ck');}catch(err){}
 if(!seen)document.body.classList.add('cookie');
+if(seen){ck.classList.add('hide');ck.style.display='none';}
 document.getElementById('ckOk').addEventListener('click',function(){
 try{localStorage.setItem('plum-ck','1');}catch(err){}
 document.body.classList.remove('cookie');
