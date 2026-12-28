@@ -194,7 +194,8 @@ a{color:inherit}
    (z-index 2, so it paints under the stage) and the front .orbit--front sits after it (z-index 2,
    so it paints over the stage and the wordmark, still under the tagline at z-index 3). Each frame
    the script moves a card into the front layer while it is on the near half of the ring and back
-   into the rear layer while it is on the far half. */
+   into the rear layer while it is on the far half. Every card is billboarded: each frame the script
+   also applies the inverse of the world's rotation to the card, so it always faces the camera. */
 .orbit{
   position:absolute;inset:0;z-index:2;
   perspective:1800px;perspective-origin:50% 55%;
@@ -430,10 +431,13 @@ main{display:block}
   .pill{padding:0 10px;font-size:.625rem;letter-spacing:.06em}
 }
 
-/* phones and small tablets: smaller sphere and cards, ring radius min(330px, 40vw) comes from the script */
+/* phones and small tablets: smaller sphere and cards (ring radius min(150px, 34vw) comes from the
+   script); the ring's centre sits at 46% of the hero height, right under the wordmark, so there is
+   no empty gap and no card reaches the left or right edge */
 @media (max-width:720px){
   :root{--card-w:min(46vw,190px)}
-  .orbit-card{width:92px;height:122px;margin:-61px 0 0 -46px}
+  .orbit-world{top:46%}
+  .orbit-card{width:78px;height:104px;margin:-52px 0 0 -39px}
 }
 
 /* motion preferences: keep the composition, drop the movement */
@@ -987,11 +991,11 @@ function start(THREE) {
   var reduce = !!(reduceMq && reduceMq.matches);
 
   /* six cards, 60 degrees apart; the three lookbook shots repeat.
-     Desktop: 430px radius with 140x186 cards. Under 720px: min(330px, 40vw) radius with 92x122 cards
+     Desktop: 430px radius with 140x186 cards. Under 720px: min(150px, 34vw) radius with 78x104 cards
      (the card sizes live in the 720px media query; both come from ringRadius() below). */
   var IMAGES = ['img03.webp', 'img05.webp', 'img06.webp'];
   var COUNT = 6, STEP = 360 / COUNT;
-  var RADIUS_DESKTOP = 430, RADIUS_NARROW_MAX = 330, RADIUS_NARROW_VW = 40;
+  var RADIUS_DESKTOP = 430, RADIUS_NARROW_MAX = 150, RADIUS_NARROW_VW = 34;
 
   function ringRadius(){
     if(narrowMq && narrowMq.matches) return Math.min(RADIUS_NARROW_MAX, window.innerWidth * RADIUS_NARROW_VW / 100);
@@ -1015,15 +1019,15 @@ function start(THREE) {
     cards.push(card);
   }
 
-  /* card i: translateX(sin(angle) * R) translateZ(cos(angle) * R) rotateY(-angle) */
+  /* card i sits at translateX(sin(angle) * R) translateZ(cos(angle) * R) in the ring; paint() appends
+     its facing rotation each frame, so only the position part is stored here. */
   function place(){
     var R = ringRadius();
     for(var i = 0; i < cards.length; i++){
       var a = cards[i]._rad;
-      cards[i].style.transform =
+      cards[i]._base =
         'translateX(' + (Math.sin(a) * R).toFixed(2) + 'px) ' +
-        'translateZ(' + (Math.cos(a) * R).toFixed(2) + 'px) ' +
-        'rotateY(' + (-i * STEP) + 'deg)';
+        'translateZ(' + (Math.cos(a) * R).toFixed(2) + 'px)';
     }
   }
 
@@ -1032,15 +1036,22 @@ function start(THREE) {
   var SPEED = (Math.PI * 2) / LAP_SECONDS;                  /* radians per second */
   var spin = 0, raf = null, last = 0, onScreen = true;
 
-  /* every frame: turn the world, then sort each card by where it currently is on the ring.
-     cos(fixed angle + spin) is the card's z: positive = near half (opacity .95, front layer, over the
-     sphere), negative = far half (opacity .35, rear layer, behind the sphere). */
+  /* every frame:
+     - turn the world: rotateX(12deg) rotateZ(-2deg) rotateY(spin);
+     - billboard every card: the world's rotation is undone on the card itself, in reverse order
+       (rotateY(-spin) rotateZ(2deg) rotateX(-12deg)), so world × card = identity and the card always
+       faces the camera square-on, never edge-on;
+     - sort each card by where it currently is on the ring. cos(fixed angle + spin) is the card's z:
+       positive = near half (opacity .95, front layer, over the sphere), negative = far half
+       (opacity .35, rear layer, behind the sphere). */
   function paint(){
     var tilt = 'rotateX(12deg) rotateZ(-2deg) rotateY(' + spin.toFixed(5) + 'rad)';
+    var face = 'rotateY(' + (-spin).toFixed(5) + 'rad) rotateZ(2deg) rotateX(-12deg)';
     backWorld.style.transform = tilt;
     if(frontWorld) frontWorld.style.transform = tilt;
     for(var i = 0; i < cards.length; i++){
       var card = cards[i];
+      card.style.transform = card._base + ' ' + face;
       var near = Math.cos(card._rad + spin) > 0;
       card.classList.toggle('is-near', near);
       var target = near && frontWorld ? frontWorld : backWorld;
@@ -1078,7 +1089,7 @@ function start(THREE) {
   if(reduceMq && reduceMq.addEventListener){
     reduceMq.addEventListener('change', function(e){ reduce = e.matches; play(); });
   }
-  /* the 720px breakpoint changes the radius (desktop 430px, under 720px min(330px, 40vw)) */
+  /* the 720px breakpoint changes the radius (desktop 430px, under 720px min(150px, 34vw)) */
   window.addEventListener('resize', function(){ place(); paint(); }, { passive: true });
   play();
 })();
