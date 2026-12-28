@@ -893,6 +893,9 @@ section{padding:clamp(72px,12vh,160px) var(--pad)}
   .hero__object{ position:relative !important; top:auto !important; bottom:auto !important; left:auto !important; transform:none !important; margin:24px auto 0 !important; }
   .hero__wordmark{ margin-bottom:40px; }
 }
+.hero__wordmark{position:relative}
+.hero__wordmark .sheen{position:absolute; inset:-10% -5%; pointer-events:none; background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 48%, rgba(233,166,192,.35) 52%, transparent 65%); mix-blend-mode:overlay; opacity:0; z-index:3}
+.hero__wordmark .sheen.is-on{opacity:1; transition:opacity .4s}
 </style>
 </head>
 <body>
@@ -1367,6 +1370,37 @@ section{padding:clamp(72px,12vh,160px) var(--pad)}
         if (wmInner[0]) setTimeout(function(){ wmInner[0].style.transform = 'translateY(0)'; }, 120);
         if (wmInner[1]) setTimeout(function(){ wmInner[1].style.transform = 'translateY(0)'; }, 260);
       }
+    }
+  } catch (e) { console.warn(e); }
+
+  try {
+    var sheenWordmark = document.querySelector('.hero__wordmark');
+    var sheenHero = document.querySelector('.hero');
+    if (!reduce && hasGsap && sheenWordmark && sheenHero) {
+      var sheen = document.createElement('div');
+      sheen.className = 'sheen';
+      sheen.setAttribute('aria-hidden', 'true');
+      sheenWordmark.appendChild(sheen);
+
+      sheenHero.addEventListener('mousemove', function(e){
+        var rect = sheenHero.getBoundingClientRect();
+        if (!rect.width) return;
+        var pct = ((e.clientX - rect.left) / rect.width) * 100;
+        gsap.to('.sheen',{x:(pct - 50) * 0.6 + '%', duration:.7, ease:'power2.out'});
+        sheen.classList.add('is-on');
+      }, { passive: true });
+
+      sheenHero.addEventListener('pointerleave', function(){
+        sheen.classList.remove('is-on');
+      });
+    }
+  } catch (e) { console.warn(e); }
+
+  try {
+    if (!reduce && hasGsap && typeof ScrollTrigger !== 'undefined') {
+      gsap.registerPlugin(ScrollTrigger);
+      gsap.to('.hero__wordmark',{scale:1.06, ease:'none', scrollTrigger:{trigger:'.hero', start:'top top', end:'bottom top', scrub:true}});
+      gsap.to('.hero__object',{y:-60, ease:'none', scrollTrigger:{trigger:'.hero', start:'top top', end:'bottom top', scrub:true}});
     }
   } catch (e) { console.warn(e); }
 
