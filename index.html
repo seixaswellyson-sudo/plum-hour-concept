@@ -83,6 +83,9 @@ body.cookie .chat{bottom:204px}
 .pt{grid-column:2;grid-row:2;text-align:right}
 }
 h2 .ln{display:block;overflow:hidden;padding-bottom:.06em}h2 .ln>span{display:block}
+.menu-btn{display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0;line-height:0}.menu-btn i{display:block;width:17px;height:1.5px;background:var(--cream);border-radius:2px;margin:0}.menu-btn:hover i{background:var(--pink)}@media(max-width:1000px){.menu-btn{display:inline-flex}}
+.menu-glow{background:radial-gradient(58% 42% at 84% 4%,rgba(255,79,158,.14),transparent 64%),radial-gradient(50% 40% at 6% 96%,rgba(255,141,192,.07),transparent 72%)}.ml .t{color:var(--cream);text-shadow:0 1px 18px rgba(18,7,16,.55)}.ml:hover .t{color:#fff}
+.ml{padding-right:14px}.ml .t{padding-right:2px}
 </style>
 <script type="application/ld+json">
 {
@@ -523,7 +526,7 @@ var k=(e.key||'').toLowerCase();
 if(k==='f12'||(e.ctrlKey&&e.shiftKey&&['i','j','c'].indexOf(k)>-1)||(e.metaKey&&e.altKey&&['i','j','c'].indexOf(k)>-1)){e.preventDefault();}
 });
 const menuBtn=document.getElementById('menuBtn'), menu=document.getElementById('menu'), menuClose=document.getElementById('menuClose');
-function openMenu(){menu.classList.add('on');menu.setAttribute('aria-hidden','false');menuBtn.setAttribute('aria-expanded','true');document.body.classList.add('locked');if(window.gsap){gsap.fromTo('.ml .t',{yPercent:110},{yPercent:0,duration:.9,ease:'power3.out',stagger:.07,delay:.12});gsap.fromTo('.menu-note,.menu-foot .btn',{y:16,opacity:0},{y:0,opacity:1,duration:.6,ease:'power2.out',delay:.42});}}
+function openMenu(){menu.classList.add('on');menu.setAttribute('aria-hidden','false');menuBtn.setAttribute('aria-expanded','true');document.body.classList.add('locked');if(window.gsap){gsap.fromTo('.ml .t',{yPercent:110},{yPercent:0,duration:.9,ease:'power3.out',stagger:.07,delay:.12,onComplete:function(){gsap.set('.ml .t',{clearProps:'transform'});}});gsap.fromTo('.menu-note,.menu-foot .btn',{y:16,opacity:0},{y:0,opacity:1,duration:.6,ease:'power2.out',delay:.42});}}
 function closeMenu(){menu.classList.remove('on');menu.setAttribute('aria-hidden','true');menuBtn.setAttribute('aria-expanded','false');document.body.classList.remove('locked');}
 menuBtn.addEventListener('click',openMenu); menuClose.addEventListener('click',closeMenu);
 menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{closeMenu();}));
