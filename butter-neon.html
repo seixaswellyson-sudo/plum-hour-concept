@@ -1,0 +1,1318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plum After Hours — Nail studio</title>
+<meta name="description" content="Plum After Hours is a nail studio that opens at six and closes when the light does. Lookbook, price menu and booking.">
+<meta name="theme-color" content="#170410">
+<meta property="og:title" content="Plum After Hours — Nail studio">
+<meta property="og:description" content="Chrome, milk and plum sets, done after dark. Opens at six, closes when the light does.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=Yellowtail&display=swap">
+<script>document.documentElement.className += ' js';</script>
+<style>
+/* ---------- tokens ---------- */
+:root{
+  --plum:#170410;
+  --plum-2:#220817;
+  --wine:#4a0f2c;
+  --cream:#F4EAE1;
+  --cream-70:rgba(244,234,225,.72);
+  --cream-mute:rgba(244,234,225,.6);
+  --pink:#ff5aa8;
+  --line:rgba(244,234,225,.2);
+  --line-strong:rgba(244,234,225,.62);
+  --serif-script:"Yellowtail","Brush Script MT","Segoe Script",cursive;
+  --display:"Anton","Haettenschweiler","Arial Narrow",Impact,sans-serif;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --wm:clamp(62px,16vw,290px);
+  --script:calc(var(--wm) * .5);
+  /* sphere box (the stage): capped at 30vw / 300px; the 32.5vh term only kicks in on short
+     screens so the lower composition (sphere top at 54% + tagline) still fits one viewport. */
+  --card-w:min(30vw,300px,32.5vh);
+  --card-h:calc(var(--card-w) * 4 / 3);
+  --gutter:clamp(18px,4vw,56px);
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  /* orbit ring geometry: the script sets --ring-y (the ring centre's distance from the hero top)
+     so the whole swept envelope of the cards sits just under the script line. */
+  --ring-y:58%;
+  --stage-drop:8px;                 /* desktop: stage centre sits this far below the ring centre */
+  --ring-gap:12px;                  /* clear space kept between the script line and the top card */
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--plum);-webkit-text-size-adjust:100%}
+html:focus-within{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--plum);
+  color:var(--cream);
+  font:400 1rem/1.6 var(--sans);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+img{display:block;max-width:100%}
+
+/* ---------- night plates: a neon wet-floor night scene behind every section ----------
+   Every big section carries its own full-bleed photo plate behind its content, so the page keeps
+   one look (magenta neon spilled on a wet night street) while every section shows a DIFFERENT
+   scene - never the same image twice:
+
+     --plate-hero           hero on screens wider than 720px  (door, mist, neon tubes)
+     --plate-hero-portrait  hero on screens 720px and under   (portrait crop of the same door)
+     --plate-lookbook       lookbook  (brick wall + vertical neon tube)
+     --plate-menu           services / price menu  (wet asphalt with reflections)
+     --plate-book           booking  (salon interior, chair and shelf)
+     --plate-footer         footer  (rain on glass, city bokeh)
+
+   The plates are loaded straight from their hosted URLs (declared in :root just below); nothing
+   is bundled with the page. To move a scene to a new file later, change its url() - one line.
+
+   Layer order inside each section (each section is its own stacking context):
+     1. section base colour, a near-black plum (shows while a plate loads);
+     2. ::before (z -2): the plate layer, cover-fit and slightly overscanned, drifting slowly on
+        a 34-50s alternate loop (background-position y also carries --plate-y, the scroll offset
+        written by the small script at the end of the page);
+     3. ::after  (z -1): the legibility overlay - a plum-black gradient plus a soft radial - so
+        cream type and the photo cards always sit on darkness, whatever the plate shows;
+     4. content: the wordmark (z 5), tagline (6), top bar (9) and orbit (2 / 3) all paint above
+        both pseudo-elements, so the art never covers a letter.
+   Reduced motion: no drift and no parallax; each plate holds still under its overlay. */
+:root{
+  /* the live plates (hosted; replace a URL to swap a scene) */
+  --plate-hero:url("https://seixaswellyson-sudo.github.io/plum-hour-concept/bg-neon-hero-landscape.webp");
+  --plate-hero-portrait:url("https://seixaswellyson-sudo.github.io/plum-hour-concept/bg-neon-hero-portrait.webp");
+  --plate-lookbook:url("https://seixaswellyson-sudo.github.io/plum-hour-concept/bg-neon-wall.webp");
+  --plate-menu:url("https://seixaswellyson-sudo.github.io/plum-hour-concept/bg-neon-asphalt.webp");
+  --plate-book:url("https://seixaswellyson-sudo.github.io/plum-hour-concept/bg-neon-salon.webp");
+  --plate-footer:url("https://seixaswellyson-sudo.github.io/plum-hour-concept/bg-neon-glass.webp");
+}
+
+/* every plate host is a stacking context with a near-black plum fallback behind its plate */
+.hero,.lookbook,.menu,.book,.site-foot{
+  position:relative;isolation:isolate;overflow:hidden;
+  background-color:#0b0208;
+}
+
+/* the plate layer: cover-fit, overscanned so the drift never shows an edge */
+.hero::before,.lookbook::before,.menu::before,.book::before,.site-foot::before{
+  content:"";position:absolute;inset:-6% -3%;z-index:-2;pointer-events:none;
+  background-image:var(--plate,linear-gradient(180deg,#1c0616,#0b0208));
+  background-repeat:no-repeat;background-size:cover;
+  background-position:50% calc(50% + var(--plate-y,0px));
+  transform:scale(1.05);
+  animation:plateDriftA 46s ease-in-out infinite alternate;
+  will-change:transform;
+}
+/* one scene per section: each host points at its own property and drifts on its own timing */
+.hero::before{--plate:var(--plate-hero);animation-name:plateDriftA;animation-duration:46s}
+/* 720px and under: the hero swaps to its portrait plate (same scene, tall crop) */
+@media (max-width:720px){
+  .hero::before{--plate:var(--plate-hero-portrait)}
+}
+.lookbook::before{--plate:var(--plate-lookbook);animation-name:plateDriftB;animation-duration:38s;animation-delay:-9s}
+.menu::before{--plate:var(--plate-menu);animation-name:plateDriftC;animation-duration:42s;animation-delay:-17s}
+.book::before{--plate:var(--plate-book);animation-name:plateDriftA;animation-duration:50s;animation-delay:-23s;animation-direction:alternate-reverse}
+.site-foot::before{--plate:var(--plate-footer);animation-name:plateDriftB;animation-duration:36s;animation-delay:-6s;animation-direction:alternate-reverse}
+@keyframes plateDriftA{
+  0%{transform:translate3d(-2.4%,-1.4%,0) scale(1.06)}
+  100%{transform:translate3d(2.6%,1.6%,0) scale(1.12)}
+}
+@keyframes plateDriftB{
+  0%{transform:translate3d(2.4%,1.8%,0) scale(1.12)}
+  100%{transform:translate3d(-2.6%,-1.2%,0) scale(1.06)}
+}
+@keyframes plateDriftC{
+  0%{transform:translate3d(-1.6%,2%,0) scale(1.1)}
+  100%{transform:translate3d(2%,-1.8%,0) scale(1.06)}
+}
+
+/* the legibility overlay: plum-black gradient + soft radial, always between plate and content */
+.hero::after,.lookbook::after,.menu::after,.book::after,.site-foot::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    linear-gradient(180deg, rgba(9,2,9,.78) 0%, rgba(9,2,9,.5) 34%, rgba(9,2,9,.6) 72%, rgba(9,2,9,.86) 100%),
+    radial-gradient(120% 90% at 50% 42%, rgba(8,2,8,.16) 0%, rgba(8,2,8,.6) 100%);
+}
+.site-foot::after{
+  background:linear-gradient(180deg, rgba(9,2,9,.74) 0%, rgba(9,2,9,.82) 100%);
+}
+h1,h2,h3,p,figure,ul{margin:0}
+ul{padding:0;list-style:none}
+a{color:inherit}
+::selection{background:var(--cream);color:var(--plum)}
+
+:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+
+.skip{
+  position:fixed;left:16px;top:-80px;z-index:50;
+  display:inline-flex;align-items:center;min-height:44px;padding:0 18px;
+  background:var(--cream);color:var(--plum);font:600 .875rem/1 var(--sans);
+  border-radius:999px;text-decoration:none;transition:top .2s ease;
+}
+.skip:focus{top:12px}
+
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- shared type ---------- */
+.script{
+  font-family:var(--serif-script);font-weight:400;font-size:clamp(1.9rem,4.4vw,3.4rem);
+  line-height:1;color:var(--cream);transform:rotate(-4deg);transform-origin:left center;display:inline-block;
+}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative;
+  min-height:100vh;
+  min-height:100svh;
+  display:flex;flex-direction:column;
+  padding:clamp(12px,2.2vh,26px) var(--gutter) clamp(14px,2.4vh,28px);
+  overflow:hidden;
+  isolation:isolate;
+  background-color:#12040e;          /* the scene behind the hero is --plate-hero */
+}
+
+.hero__top{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px 20px;flex-wrap:wrap;
+  position:relative;z-index:9;
+}
+
+/* dot mark */
+.mark{
+  display:inline-flex;align-items:center;min-height:44px;padding:0 6px;margin-left:-6px;
+  text-decoration:none;border-radius:8px;
+}
+.mark__dots{display:inline-flex;align-items:center;gap:6px}
+.mark__dots i{
+  width:11px;height:11px;border-radius:50%;box-sizing:border-box;
+  background:transparent;border:1.5px solid var(--cream);opacity:.55;
+  transition:background-color .32s ease,border-color .32s ease,opacity .32s ease,transform .32s var(--ease-out);
+}
+.mark__dots i.is-on{background:var(--cream);opacity:1;transform:scale(1.14)}
+.mark:hover .mark__dots i{border-color:#fff}
+.mark:hover .mark__dots i.is-on{background:#fff}
+
+/* pill links */
+.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{
+  display:inline-flex;align-items:center;justify-content:center;
+  height:44px;padding:0 18px;
+  border:1px solid var(--line-strong);border-radius:999px;
+  font:500 .75rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--cream);text-decoration:none;white-space:nowrap;
+  transition:background-color .25s ease,color .25s ease,border-color .25s ease,transform .25s var(--ease-out);
+}
+.pill:hover{background:var(--cream);color:var(--plum);border-color:var(--cream)}
+.pill:active{transform:scale(.97)}
+
+/* lockup */
+.hero__main{
+  position:static;flex:1 1 auto;   /* static so .stage is placed against .hero; wordmark sits at the top, tagline at the bottom */
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  padding-block:clamp(8px,1.8vh,26px);
+  min-height:0;
+}
+
+.wordmark{
+  position:relative;z-index:5;flex:none;   /* above both orbit layers (2 and 3): no card can paint over a letter */
+  display:flex;align-items:baseline;white-space:nowrap;
+  font-weight:400;
+  user-select:none;-webkit-user-select:none;
+}
+.wordmark__plum{
+  font-family:var(--display);font-weight:400;
+  font-size:var(--wm);line-height:.84;letter-spacing:-.012em;
+  color:var(--cream);
+}
+.wordmark__script{
+  font-family:var(--serif-script);font-weight:400;
+  font-size:var(--script);line-height:1;
+  color:var(--cream);
+  display:inline-block;
+  transform-origin:left 60%;
+  transform:translateY(.3em) rotate(-4deg);
+  margin-left:-.38em;
+  padding-right:.1em; /* keeps the last flourish inside the layout box */
+}
+
+/* three.js stage: the sphere's box, hung off the orbit ring's centre (--ring-y) so the sphere and
+   the cards always travel together: stage centre = ring centre + --stage-drop. */
+.stage{
+  position:absolute;left:50%;z-index:2;
+  top:calc(var(--ring-y) + var(--stage-drop) - var(--card-h) / 2);
+  width:var(--card-w);height:var(--card-h);
+  margin-left:calc(var(--card-w) / -2);
+  will-change:transform;
+}
+/* floats up and down 12px on a 6 second loop (3s each way, sine ease) */
+:root.js .stage{animation:heroFloat 3s cubic-bezier(.37,0,.63,1) infinite alternate}
+@keyframes heroFloat{from{transform:translate3d(0,-12px,0)}to{transform:translate3d(0,12px,0)}}
+.stage canvas{
+  position:absolute;inset:0;display:block;width:100%;height:100%;
+  pointer-events:none; /* the page keeps scrolling and selecting straight through the scene */
+}
+/* CSS stand-in shown until WebGL is live, or when the CDN / WebGL is unavailable */
+.stage__fallback{
+  position:absolute;inset:25% 18% 27%;border-radius:50%;
+  background:radial-gradient(circle at 32% 26%, #fff3e6 0%, #ffc2e0 9%, #ff5fa8 22%, #a12a70 44%, #4a1033 68%, #1c0616 100%);
+  box-shadow:
+    inset -22px -30px 46px rgba(8,1,6,.72),
+    inset 10px 8px 22px rgba(255,214,232,.25),
+    0 36px 70px -18px rgba(120,24,74,.5);
+  opacity:0;transition:opacity .5s ease;pointer-events:none;
+}
+.stage__fallback::after{ /* contact shadow */
+  content:"";position:absolute;left:6%;right:6%;bottom:-9%;height:10%;border-radius:50%;
+  background:radial-gradient(closest-side, rgba(8,1,6,.78), rgba(8,1,6,0) 100%);
+  filter:blur(2px);
+}
+.stage:not(.is-live) .stage__fallback{opacity:1}
+
+/* 21st.dev-style orbit cards: six photo cards circling the centre stage in 3D.
+   Two identical layers share the ring's coordinate frame: the back .orbit sits before .hero__main
+   (z-index 2, so it paints under the stage) and the front .orbit--front sits after it (z-index 3,
+   so it paints over the stage but still under the wordmark at z-index 5, the tagline at 6 and the
+   top bar at 9 - no card can ever paint over a letter). Each frame the script moves a card into
+   the front layer while it is on the near half of the ring and back into the rear layer while it
+   is on the far half. Every card is billboarded: each frame the script also applies the inverse
+   of the world's rotation to the card, so it always faces the camera.
+   Ring origin: --ring-y (set by the script; 58% fallback) on the hero's vertical midline, and
+   the perspective origin is pinned to the same point, so the ring's projected envelope is stable.
+   The script fits the radius so that envelope stays below the script line and inside the sides. */
+.orbit{
+  position:absolute;inset:0;z-index:2;
+  perspective:1800px;perspective-origin:50% var(--ring-y);
+  pointer-events:none;
+  -webkit-user-select:none;user-select:none;
+}
+.orbit--front{z-index:3}
+.orbit-world{
+  position:absolute;left:50%;top:var(--ring-y);width:0;height:0;
+  transform-style:preserve-3d;
+  transform:rotateX(12deg) rotateZ(-2deg);
+  will-change:transform;
+}
+.orbit-card{
+  position:absolute;width:140px;height:186px;margin:-93px 0 0 -70px;
+  border-radius:14px;overflow:hidden;
+  transform-style:preserve-3d;
+  box-shadow:0 18px 40px -20px rgba(0,0,0,.7);
+  opacity:.35;                       /* far side of the ring; the script adds .is-near each frame */
+  transition:opacity .4s ease;
+  background:var(--plum-2);
+}
+.orbit-card.is-near{opacity:.95}   /* near side of the ring, in front of the sphere */
+.orbit-card img{width:100%;height:100%;object-fit:cover}
+
+/* marquee strip, flush under the hero: pink uppercase on plum, scrolling right to left every 18s */
+.marquee{
+  position:relative;z-index:1;
+  overflow:hidden;
+  background:#0a0207;                 /* thin dark strip between the hero and lookbook scenes */
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  color:var(--pink);
+  -webkit-user-select:none;user-select:none;
+}
+.marquee__track{
+  display:flex;width:max-content;
+  animation:marquee 18s linear infinite;
+  will-change:transform;
+}
+.marquee__group{display:flex;flex:none;align-items:center}
+.marquee__item{
+  flex:none;white-space:nowrap;
+  padding:clamp(14px,1.7vw,24px) 0 clamp(12px,1.5vw,20px) .34em;
+  font-family:var(--display);font-weight:400;
+  font-size:clamp(2.4rem,6.2vw,8rem);line-height:.95;letter-spacing:.035em;text-transform:uppercase;
+}
+.marquee__item i{font-style:normal;opacity:.78}
+@keyframes marquee{
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(-50%,0,0)}
+}
+
+/* tagline */
+.tagline{
+  position:relative;z-index:6;
+  margin-top:auto;padding-top:clamp(12px,1.8vh,20px);
+  max-width:min(100%,36rem);
+  text-align:center;
+  font:500 clamp(.6875rem,1.05vw,.8125rem)/1.6 var(--sans);
+  letter-spacing:.18em;text-transform:uppercase;
+  color:var(--cream-70);
+  text-wrap:balance;
+}
+.tagline::before{
+  content:"";display:block;width:34px;height:1px;margin:0 auto 12px;background:var(--line-strong);
+}
+
+/* ---------- below the hero ---------- */
+main{display:block}
+.band{padding:clamp(72px,11vw,140px) var(--gutter)}
+.wrap{width:min(100%,1180px);margin-inline:auto}
+
+/* scroll reveals: hidden only when JS is on (and motion is allowed), shown again by the IO */
+.js [data-reveal]{
+  opacity:0;transform:translateY(24px);
+  transition:opacity .6s ease,transform .6s ease;
+}
+.js [data-reveal].is-in{opacity:1;transform:none}
+
+.sec-head{display:flex;flex-direction:column;gap:14px;margin-bottom:clamp(28px,4.4vw,52px)}
+.sec-head h2{
+  font-family:var(--display);font-weight:400;
+  font-size:clamp(2.4rem,6.2vw,5rem);line-height:.9;letter-spacing:.005em;text-transform:uppercase;
+  color:var(--cream);
+}
+.sec-head h2 .script{
+  font-size:clamp(1.9rem,4.2vw,3.3rem);margin-left:.12em;transform:translateY(.02em) rotate(-4deg);
+  text-transform:none;letter-spacing:0;
+}
+.sec-head p{max-width:52ch;color:var(--cream-70);font-size:1.0625rem;line-height:1.65}
+.sec-head--row{flex-direction:row;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:22px 40px}
+.sec-head--row p{flex:1 1 300px;max-width:46ch}
+
+/* lookbook */
+.lookbook{background-color:#0c0414}   /* the scene behind this section is --plate-lookbook (see the night plates block) */
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:44px;min-width:44px;padding:0 20px;
+  border:1px solid var(--line);border-radius:999px;background:transparent;
+  color:var(--cream-70);
+  font:500 .8125rem/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;
+  cursor:pointer;
+  transition:background-color .25s ease,color .25s ease,border-color .25s ease;
+}
+.chip:hover{border-color:var(--line-strong);color:var(--cream)}
+.chip[aria-pressed="true"]{background:var(--cream);border-color:var(--cream);color:var(--plum)}
+.chip sup{display:inline-block;font-size:.62em;letter-spacing:.04em;opacity:.72;transform:translateY(-.1em)}
+
+.grid{
+  margin-top:clamp(26px,3.6vw,44px);
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  column-gap:clamp(12px,1.6vw,24px);row-gap:clamp(22px,3vw,42px);
+  align-items:start;
+}
+.tile{position:relative;min-width:0}
+/* every middle tile drops a step: three hanging columns of looks */
+.tile:nth-child(3n+2){margin-top:clamp(20px,3.4vw,50px)}
+.tile[hidden]{display:none}
+.tile__frame{
+  position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:20px;background:var(--plum-2);
+  box-shadow:inset 0 0 0 1px rgba(244,234,225,.08);
+}
+.tile__frame img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s var(--ease-out)}
+.tile__frame img[data-name="plum"]{object-position:40% 50%}
+.tile__frame img[data-name="chrome"]{object-position:50% 36%}
+.tile__frame img[data-name="milk"]{object-position:50% 36%}
+@media (hover:hover){
+  .tile:hover .tile__frame img{transform:scale(1.045)}
+}
+.tile figcaption{
+  display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;
+  padding:14px 4px 0;
+}
+.tile__name{font:500 1rem/1.3 var(--sans);color:var(--cream)}
+.tile__cat{font:500 .6875rem/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--cream-mute);white-space:nowrap}
+
+/* menu */
+.menu{background-color:#14040e}   /* the scene behind this section is --plate-menu */
+.menu__cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(28px,5vw,80px);align-items:start}
+.menu__aside{position:sticky;top:32px;display:flex;flex-direction:column;gap:22px}
+.menu__aside .sec-head{margin-bottom:0}
+.menu__aside p{max-width:34ch;color:var(--cream-70)}
+.menu__note{
+  display:flex;gap:14px;align-items:flex-start;max-width:36ch;
+  padding-top:22px;border-top:1px solid var(--line);
+  color:var(--cream-70);font-size:1rem;line-height:1.6;
+}
+.menu__note b{font:400 var(--display);font-size:1.9rem;line-height:.9;color:var(--cream);flex:none}
+.menu__list{border-top:1px solid var(--line-strong)}
+.dish{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;
+  column-gap:12px;padding:22px 0 24px;border-bottom:1px solid var(--line);
+}
+.dish__no{font:500 .75rem/1 var(--sans);letter-spacing:.1em;color:var(--cream-mute);transform:translateY(-.15em)}
+.dish__name{font:500 clamp(1.25rem,2.3vw,1.75rem)/1.2 var(--sans);letter-spacing:-.01em;color:var(--cream)}
+.dish__desc{grid-column:2 / 3;margin-top:6px;color:var(--cream-70);font-size:1rem;line-height:1.55;max-width:44ch}
+.dish__price{font:400 clamp(1.45rem,2.6vw,2rem)/1 var(--display);letter-spacing:.01em;color:var(--cream);text-align:right;white-space:nowrap}
+.dish__price small{font:500 .75rem/1 var(--sans);letter-spacing:.1em;color:var(--cream-mute);margin-right:2px}
+.menu__foot{grid-column:2;margin-top:30px}
+.menu__more{
+  display:inline-flex;align-items:center;justify-content:center;
+  height:48px;padding:0 28px;border-radius:999px;
+  background:var(--cream);color:var(--plum);text-decoration:none;
+  font:600 .8125rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;
+  transition:transform .25s var(--ease-out),background-color .25s ease;
+}
+.menu__more:hover{background:#fff;transform:translateY(-2px)}
+
+/* book */
+.book{background-color:#0e0316;text-align:center}   /* the scene behind this section is --plate-book */
+.book .wrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:20px}
+.book .script{font-size:clamp(2.2rem,5vw,3.8rem);transform:rotate(-4deg);margin-bottom:-.1em}
+.book h2{
+  font-family:var(--display);font-weight:400;text-transform:uppercase;
+  font-size:clamp(3rem,10vw,7.6rem);line-height:.86;letter-spacing:.005em;
+}
+.book p{max-width:44ch;color:var(--cream-70);font-size:1.0625rem;line-height:1.65}
+.book__hours{
+  display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;
+  min-height:44px;max-width:100%;padding:11px 22px;margin-top:4px;
+  border:1px solid var(--line-strong);border-radius:28px;
+  font:500 .75rem/1.45 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--cream);
+}
+.book__hours i{width:7px;height:7px;border-radius:50%;background:var(--cream);flex:none}
+.book__alt{
+  margin-top:6px;color:var(--cream-70);font-size:1rem;
+}
+.book__alt a{
+  display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:var(--cream);
+  text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:5px;
+}
+.book__alt a:hover{text-decoration-color:var(--cream)}
+
+.site-foot{
+  background-color:#0b0311;          /* the scene behind the footer is --plate-footer */
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;
+  padding:22px var(--gutter) calc(22px + env(safe-area-inset-bottom,0px));
+  border-top:1px solid var(--line);
+  color:var(--cream-70);font-size:1rem;
+}
+.site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;text-decoration:none;color:var(--cream-70)}
+.site-foot a:hover{color:var(--cream)}
+
+/* ---------- responsive ---------- */
+@media (max-width:860px){
+  .menu__cols{grid-template-columns:minmax(0,1fr)}
+  .menu__aside{position:static}
+  .menu__foot{grid-column:1;margin-top:26px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:clamp(22px,4vw,36px)}
+  .tile:nth-child(3n+2){margin-top:clamp(18px,4vw,40px)}
+}
+
+@media (max-width:600px){
+  .hero{padding-top:max(12px,env(safe-area-inset-top,0px))}
+  .hero__top{gap:8px 12px}
+  .nav{flex:1 1 100%;justify-content:space-between;gap:6px}
+  .pill{padding:0 13px;font-size:.6875rem;letter-spacing:.09em}
+  .hero__main{padding-block:clamp(12px,2.6vh,30px)}
+  .tagline{letter-spacing:.16em;padding-top:14px}
+  .sec-head h2 .script{display:block;margin:6px 0 0 -.2em}
+}
+
+@media (max-width:420px){
+  .dish{padding:20px 0 22px}
+  .tile__frame{border-radius:16px}
+}
+
+@media (max-width:350px){
+  .pill{padding:0 10px;font-size:.625rem;letter-spacing:.06em}
+}
+
+/* phones and small tablets: smaller sphere and cards (ring radius min(150px, 34vw) comes from the
+   script). The hero is no longer held at 100vh: it is exactly as tall as its contents, ending
+   right after the subline. The wordmark is followed by an in-flow ring zone (--ring-zone) that
+   holds the cards and the sphere; the script lifts the ring so the first card sits within
+   --ring-gap..--ring-gap+6px of the script line, and the subline follows the zone directly. */
+@media (max-width:720px){
+  :root{
+    --card-w:min(46vw,190px);
+    --stage-drop:calc(var(--card-h) * .5325);   /* sphere centre a little below the ring centre */
+    --ring-zone:calc(var(--card-h) * .8725 + var(--script) * .5 + 134px);
+  }
+  .hero{min-height:0}
+  .hero__main{flex:0 1 auto;justify-content:flex-start;padding-block:clamp(12px,2.6vh,30px)}
+  .wordmark{margin-bottom:var(--ring-zone)}
+  .tagline{margin-top:0}
+  .orbit{perspective-origin:50% var(--ring-y,46%)}
+  .orbit-world{top:var(--ring-y,46%)}
+  .orbit-card{width:78px;height:104px;margin:-52px 0 0 -39px}
+}
+
+/* motion preferences: keep the composition, drop the movement */
+@media (prefers-reduced-motion:reduce){
+  html:focus-within{scroll-behavior:auto}
+  html.js .stage{animation:none}
+  .stage{will-change:auto}
+  .stage__fallback{transition:none}
+  .orbit-world{will-change:auto}
+  .hero::before,.lookbook::before,.menu::before,.book::before,.site-foot::before{animation:none;will-change:auto;transform:scale(1.04)}
+  .marquee__track{animation:none;will-change:auto}
+  .js [data-reveal]{opacity:1 !important;transform:none !important;transition:none !important}
+  *,*::before,*::after{
+    animation-duration:.01ms !important;animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;scroll-behavior:auto !important;
+  }
+}
+</style>
+<link rel="preload" as="image" href="https://seixaswellyson-sudo.github.io/plum-hour-concept/bg-neon-hero-landscape.webp" media="(min-width:721px)">
+<link rel="preload" as="image" href="https://seixaswellyson-sudo.github.io/plum-hour-concept/bg-neon-hero-portrait.webp" media="(max-width:720px)">
+</head>
+<body>
+<a class="skip" href="#lookbook">Skip to the lookbook</a>
+
+<header class="hero" id="top">
+  <!-- orbit-cards hero: six photo cards circle the centre stage; cards are built by the script below -->
+  <div class="orbit" aria-hidden="true">
+    <div class="orbit-world"></div>
+  </div>
+
+  <div class="hero__top">
+    <a class="mark" href="#top" aria-label="Plum After Hours, back to the top">
+      <span class="mark__dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a class="pill" href="#top">Home</a>
+      <a class="pill" href="#lookbook">Lookbook</a>
+      <a class="pill" href="#book">Contact</a>
+    </nav>
+  </div>
+
+  <div class="hero__main">
+    <h1 class="wordmark" aria-label="Plum After Hours">
+      <span class="wordmark__plum" aria-hidden="true">PLUM</span>
+      <span class="wordmark__script" aria-hidden="true">after hours</span>
+    </h1>
+
+    <div class="stage" id="stage" aria-hidden="true">
+      <span class="stage__fallback"></span>
+      <canvas id="hero-canvas"></canvas>
+    </div>
+
+    <p class="tagline">A nail studio that opens at six and closes when the light does.</p>
+  </div>
+
+  <!-- near half of the ring: the script moves cards here so they pass in front of the sphere -->
+  <div class="orbit orbit--front" aria-hidden="true">
+    <div class="orbit-world"></div>
+  </div>
+</header>
+
+<!-- marquee strip: sits directly under the hero, scrolling right to left -->
+<div class="marquee">
+  <p class="sr">The four finishes: chrome, gloss, milk and plum.</p>
+  <div class="marquee__track" aria-hidden="true">
+    <div class="marquee__group">
+      <span class="marquee__item">CHROME <i>·</i> GLOSS <i>·</i> MILK <i>·</i> PLUM <i>·</i></span>
+      <span class="marquee__item">CHROME <i>·</i> GLOSS <i>·</i> MILK <i>·</i> PLUM <i>·</i></span>
+      <span class="marquee__item">CHROME <i>·</i> GLOSS <i>·</i> MILK <i>·</i> PLUM <i>·</i></span>
+      <span class="marquee__item">CHROME <i>·</i> GLOSS <i>·</i> MILK <i>·</i> PLUM <i>·</i></span>
+    </div>
+    <div class="marquee__group">
+      <span class="marquee__item">CHROME <i>·</i> GLOSS <i>·</i> MILK <i>·</i> PLUM <i>·</i></span>
+      <span class="marquee__item">CHROME <i>·</i> GLOSS <i>·</i> MILK <i>·</i> PLUM <i>·</i></span>
+      <span class="marquee__item">CHROME <i>·</i> GLOSS <i>·</i> MILK <i>·</i> PLUM <i>·</i></span>
+      <span class="marquee__item">CHROME <i>·</i> GLOSS <i>·</i> MILK <i>·</i> PLUM <i>·</i></span>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+  <!-- lookbook -->
+  <section class="band lookbook" id="lookbook" aria-labelledby="lookbook-title">
+    <div class="wrap">
+      <div class="sec-head sec-head--row">
+        <h2 id="lookbook-title" data-reveal>Lookbook <span class="script">after dark</span></h2>
+        <div class="chips" role="group" aria-label="Filter looks by finish">
+          <button class="chip" type="button" data-filter="all" aria-pressed="true">All <sup>05</sup></button>
+          <button class="chip" type="button" data-filter="chrome" aria-pressed="false">Chrome <sup>02</sup></button>
+          <button class="chip" type="button" data-filter="milk" aria-pressed="false">Milk <sup>01</sup></button>
+          <button class="chip" type="button" data-filter="plum" aria-pressed="false">Plum <sup>02</sup></button>
+        </div>
+      </div>
+
+      <ul class="grid" id="grid">
+        <li class="tile" data-reveal data-cat="plum">
+          <figure>
+            <div class="tile__frame">
+              <img data-name="plum" src="img06.webp" alt="Pink and magenta chrome almond nails resting on plum satin" width="720" height="480" loading="lazy" decoding="async">
+            </div>
+            <figcaption><span class="tile__name">Cherry on plum</span><span class="tile__cat">Plum</span></figcaption>
+          </figure>
+        </li>
+        <li class="tile" data-reveal data-cat="chrome">
+          <figure>
+            <div class="tile__frame">
+              <img data-name="chrome" src="img03.webp" alt="Hand with pointed mirror-chrome silver nails on a dark plum backdrop" width="660" height="825" loading="lazy" decoding="async">
+            </div>
+            <figcaption><span class="tile__name">Night mirror</span><span class="tile__cat">Chrome</span></figcaption>
+          </figure>
+        </li>
+        <li class="tile" data-reveal data-cat="milk">
+          <figure>
+            <div class="tile__frame">
+              <img data-name="milk" src="img05.webp" alt="Hand with pointed milky pink swirl nails on a dark plum backdrop" width="660" height="825" loading="lazy" decoding="async">
+            </div>
+            <figcaption><span class="tile__name">Milk glaze</span><span class="tile__cat">Milk</span></figcaption>
+          </figure>
+        </li>
+        <li class="tile" data-reveal data-cat="chrome">
+          <figure>
+            <div class="tile__frame">
+              <img data-name="chrome" src="img03.webp" alt="Close crop of mirror-chrome silver nails catching the light" width="660" height="825" loading="lazy" decoding="async" style="object-position:50% 12%">
+            </div>
+            <figcaption><span class="tile__name">Silver hour</span><span class="tile__cat">Chrome</span></figcaption>
+          </figure>
+        </li>
+        <li class="tile" data-reveal data-cat="plum">
+          <figure>
+            <div class="tile__frame">
+              <img data-name="plum" src="img06.webp" alt="Close crop of magenta chrome nails over soft folds of plum satin" width="720" height="480" loading="lazy" decoding="async" style="object-position:30% 62%">
+            </div>
+            <figcaption><span class="tile__name">Velvet chrome</span><span class="tile__cat">Plum</span></figcaption>
+          </figure>
+        </li>
+      </ul>
+      <p class="sr" id="filter-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- menu -->
+  <section class="band menu" id="menu" aria-labelledby="menu-title">
+    <div class="wrap menu__cols">
+      <div class="menu__aside">
+        <div class="sec-head">
+          <h2 id="menu-title" data-reveal>The <span class="script">price</span> menu</h2>
+          <p>Five ways to sit in the chair. Every set is shaped and finished by hand, once the door is locked and the light goes low.</p>
+        </div>
+        <p class="menu__note" data-reveal><b>6</b><span>We open at six. Come in after work, stay for the last set of the night.</span></p>
+      </div>
+
+      <ol class="menu__list" aria-label="Services and prices">
+        <li class="dish" data-reveal>
+          <span class="dish__no" aria-hidden="true">01</span>
+          <h3 class="dish__name">Bare silk</h3>
+          <span class="dish__price"><small>$</small>65</span>
+          <p class="dish__desc">A quiet natural finish: your own nail, smoothed and tinted, sealed with a silk-soft top coat.</p>
+        </li>
+        <li class="dish" data-reveal>
+          <span class="dish__no" aria-hidden="true">02</span>
+          <h3 class="dish__name">Mirror chrome</h3>
+          <span class="dish__price"><small>$</small>85</span>
+          <p class="dish__desc">Liquid silver, buffed to a true mirror. The one that catches every light in the room.</p>
+        </li>
+        <li class="dish" data-reveal>
+          <span class="dish__no" aria-hidden="true">03</span>
+          <h3 class="dish__name">Black cherry gloss</h3>
+          <span class="dish__price"><small>$</small>95</span>
+          <p class="dish__desc">Deep cherry that reads almost black until the light hits it, finished glass-glossy.</p>
+        </li>
+        <li class="dish" data-reveal>
+          <span class="dish__no" aria-hidden="true">04</span>
+          <h3 class="dish__name">Full set with art</h3>
+          <span class="dish__price"><small>$</small>120</span>
+          <p class="dish__desc">A full set built around your idea, with hand-painted art on every nail.</p>
+        </li>
+        <li class="dish" data-reveal>
+          <span class="dish__no" aria-hidden="true">05</span>
+          <h3 class="dish__name">Removal and reset</h3>
+          <span class="dish__price"><small>$</small>35</span>
+          <p class="dish__desc">Careful soak-off of your current set, a tidy-up and a clean base for whatever comes next.</p>
+        </li>
+      </ol>
+      <div class="menu__foot">
+        <a class="menu__more" href="#book">Book a chair</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- booking -->
+  <section class="band book" id="book" aria-labelledby="book-title">
+    <div class="wrap">
+      <span class="script">save your seat</span>
+      <h2 id="book-title" data-reveal>Book a chair</h2>
+      <p data-reveal>This is a concept page, so there is no booking form or phone number wired up yet. When the studio's real booking link is live, it will land right here.</p>
+      <p class="book__hours" data-reveal><i aria-hidden="true"></i>Opens at six · closes when the light does</p>
+      <p class="book__alt" data-reveal>Here for the looks? <a href="#lookbook">Back to the lookbook</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <span>Plum After Hours — nail studio concept</span>
+  <a href="#top">Back to top</a>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduceMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var reduce = !!(reduceMq && reduceMq.matches);
+
+  /* ---------- header dots + hero beat: three dots, the active one filled, one step every 4 seconds ---------- */
+  var dotEls = Array.prototype.slice.call(document.querySelectorAll('.mark__dots i'));
+  var dotStep = 0;
+  function paintDots(n){
+    dotEls.forEach(function(d, i){
+      d.classList.toggle('is-on', i === n);
+    });
+  }
+  paintDots(0);
+  if(reduceMq && reduceMq.addEventListener){
+    reduceMq.addEventListener('change', function(e){
+      reduce = e.matches;
+      if(reduce){ dotStep = 0; paintDots(0); }
+    });
+  }
+  if(dotEls.length){
+    window.setInterval(function(){
+      if(reduce || document.hidden) return;
+      dotStep = (dotStep + 1) % dotEls.length;
+      paintDots(dotStep);
+      /* the three.js module listens for this and swaps shapes on the same beat */
+      window.dispatchEvent(new CustomEvent('plum:hero-step', { detail: { index: dotStep } }));
+    }, 4000);
+  }
+
+  /* ---------- lookbook filters ---------- */
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  var tiles = Array.prototype.slice.call(document.querySelectorAll('#grid .tile'));
+  var status = document.getElementById('filter-status');
+  var names = {all:'All looks', chrome:'Chrome', milk:'Milk', plum:'Plum'};
+  function filter(key){
+    var shown = 0;
+    tiles.forEach(function(t){
+      var hit = (key === 'all' || t.getAttribute('data-cat') === key);
+      t.hidden = !hit;
+      if(hit) shown++;
+    });
+    chips.forEach(function(c){
+      c.setAttribute('aria-pressed', c.getAttribute('data-filter') === key ? 'true' : 'false');
+    });
+    if(status){ status.textContent = 'Showing ' + shown + ' of ' + tiles.length + ' looks — ' + (names[key] || key); }
+  }
+  chips.forEach(function(c){
+    c.addEventListener('click', function(){ filter(c.getAttribute('data-filter')); });
+  });
+
+  /* ---------- scroll reveals: fade up 24px in 0.6s, 70ms stagger, once each ---------- */
+  var revealEls = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
+  var revealIO = null;
+  if(revealEls.length){
+    if(reduce || !('IntersectionObserver' in window)){
+      /* reduced motion, or no IO support: show everything immediately */
+      revealEls.forEach(function(el){ el.classList.add('is-in'); });
+    } else {
+      revealIO = new IntersectionObserver(function(entries){
+        var order = 0;
+        entries.forEach(function(entry){
+          if(!entry.isIntersecting || entry.target.classList.contains('is-in')) return;
+          entry.target.style.transitionDelay = (order * 70) + 'ms';
+          entry.target.classList.add('is-in');
+          revealIO.unobserve(entry.target);
+          order++;
+        });
+      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.1 });
+      revealEls.forEach(function(el){ revealIO.observe(el); });
+    }
+    if(reduceMq && reduceMq.addEventListener){
+      reduceMq.addEventListener('change', function(e){
+        /* reduced motion switched on mid-visit: show anything still waiting, no stagger */
+        if(!e.matches) return;
+        revealEls.forEach(function(el){
+          if(el.classList.contains('is-in')) return;
+          el.style.transitionDelay = '';
+          el.classList.add('is-in');
+          if(revealIO) revealIO.unobserve(el);
+        });
+      });
+    }
+  }
+})();
+</script>
+<script type="module">
+/* ---------- hero scene: chrome shapes (torus knot -> ring -> icosahedron), three.js r160 (ES module from jsDelivr) ---------- */
+const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const stage = document.getElementById('stage');
+const canvas = document.getElementById('hero-canvas');
+const reduceQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false, addEventListener: null };
+const clamp01 = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+function webglAvailable() {
+  try {
+    const probe = document.createElement('canvas');
+    return !!(window.WebGLRenderingContext && (probe.getContext('webgl2') || probe.getContext('webgl')));
+  } catch (err) { return false; }
+}
+
+if (stage && canvas && webglAvailable()) {
+  import(THREE_URL).then(start).catch(function () { /* offline or blocked CDN: the CSS fallback stays visible */ });
+}
+
+/* equirect studio panorama painted on a canvas: plum night, cream softbox up top, pink key left, cream kicker right */
+function paintStudio(THREE) {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 512;
+  const g = c.getContext('2d');
+  let gr = g.createLinearGradient(0, 0, 0, 512);
+  gr.addColorStop(0, '#3d102d');
+  gr.addColorStop(0.5, '#1d0616');
+  gr.addColorStop(1, '#0c0207');
+  g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
+
+  gr = g.createLinearGradient(0, 36, 0, 196);
+  gr.addColorStop(0, 'rgba(255,244,232,0)');
+  gr.addColorStop(0.46, 'rgba(255,244,232,.94)');
+  gr.addColorStop(1, 'rgba(255,244,232,0)');
+  g.fillStyle = gr; g.fillRect(110, 36, 804, 160);
+
+  gr = g.createRadialGradient(218, 300, 8, 218, 300, 215);
+  gr.addColorStop(0, 'rgba(255,128,190,.96)');
+  gr.addColorStop(0.36, 'rgba(236,58,142,.62)');
+  gr.addColorStop(1, 'rgba(236,58,142,0)');
+  g.fillStyle = gr; g.fillRect(0, 70, 470, 442);
+
+  gr = g.createRadialGradient(806, 252, 8, 806, 252, 175);
+  gr.addColorStop(0, 'rgba(255,238,218,.92)');
+  gr.addColorStop(0.4, 'rgba(246,206,178,.44)');
+  gr.addColorStop(1, 'rgba(246,206,178,0)');
+  g.fillStyle = gr; g.fillRect(600, 50, 424, 410);
+
+  gr = g.createRadialGradient(512, 520, 16, 512, 520, 330);
+  gr.addColorStop(0, 'rgba(156,34,98,.72)');
+  gr.addColorStop(1, 'rgba(156,34,98,0)');
+  g.fillStyle = gr; g.fillRect(150, 300, 724, 212);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/* soft contact shadow: a radial falloff drawn into a texture, laid on a plane under the knot */
+function paintShadow(THREE) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(128, 128, 4, 128, 128, 124);
+  gr.addColorStop(0, 'rgba(5,1,4,.86)');
+  gr.addColorStop(0.4, 'rgba(5,1,4,.52)');
+  gr.addColorStop(0.76, 'rgba(5,1,4,.14)');
+  gr.addColorStop(1, 'rgba(5,1,4,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function start(THREE) {
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+  } catch (err) { return; /* no usable WebGL context: the CSS fallback stays visible */ }
+
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+  if ('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  const scene = new THREE.Scene();
+  scene.environment = paintStudio(THREE);
+
+  const camera = new THREE.PerspectiveCamera(34, 0.75, 0.1, 40);
+  camera.position.set(0, 0.34, 5.4);
+  camera.lookAt(0, 0.02, 0);
+
+  /* the shapes: torus knot -> thick twisted ring -> icosahedron, all on one shared chrome material.
+     rig carries the pointer follow; each visible mesh carries its own slow spin. */
+  const rig = new THREE.Group();
+  rig.rotation.set(0.12, 0, 0);
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xf4eae1, metalness: 1, roughness: 0.15, envMapIntensity: 1.3 });
+  const shapes = [
+    { geometry: new THREE.TorusKnotGeometry(0.62, 0.2, 240, 40, 2, 3), rotation: [0.35, 0.5, 0] },
+    { geometry: new THREE.TorusGeometry(0.64, 0.24, 48, 160), rotation: [0.78, 0.2, 0.34] },
+    { geometry: new THREE.IcosahedronGeometry(0.8, 0), rotation: [0.42, 0.62, 0.12] }
+  ];
+  /* if the CDN was slow to load, open on whichever shape the header dots already point at */
+  const dotsNow = Array.prototype.slice.call(document.querySelectorAll('.mark__dots i'));
+  const dotAt = dotsNow.findIndex(function (d) { return d.classList.contains('is-on'); });
+  const initial = dotAt > 0 && dotAt < shapes.length ? dotAt : 0;
+  const meshes = shapes.map(function (shape, i) {
+    const mesh = new THREE.Mesh(shape.geometry, chrome);
+    mesh.rotation.set(shape.rotation[0], shape.rotation[1], shape.rotation[2]);
+    mesh.visible = i === initial;
+    rig.add(mesh);
+    return mesh;
+  });
+  scene.add(rig);
+
+  /* soft contact shadow plane under it */
+  const shadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.4, 2.4),
+    new THREE.MeshBasicMaterial({ map: paintShadow(THREE), transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false })
+  );
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.set(0, -1.14, -0.05);
+  scene.add(shadow);
+
+  /* studio rig: one pink point light, one cream point light */
+  const pinkLight = new THREE.PointLight(0xff3d9a, 80, 0, 2);
+  pinkLight.position.set(2.3, 1.5, 2.6);
+  const creamLight = new THREE.PointLight(0xfff0dc, 60, 0, 2);
+  creamLight.position.set(-2.5, 2.1, 2.2);
+  scene.add(pinkLight, creamLight);
+
+  /* pointer parallax: target -1..1, rotation eased with lerp 0.05 per frame */
+  const pointer = { x: 0, y: 0 };
+  const BASE_X = 0.12, TILT_X = 0.5, TILT_Y = 0.75, LERP = 0.05, SPIN = 0.3;
+  function onMove(e) {
+    if (e.pointerType === 'touch') return;
+    pointer.x = clamp01((e.clientX / window.innerWidth) * 2 - 1, -1, 1);
+    pointer.y = clamp01((e.clientY / window.innerHeight) * 2 - 1, -1, 1);
+  }
+  function onLeave() { pointer.x = 0; pointer.y = 0; }
+  window.addEventListener('pointermove', onMove, { passive: true });
+  document.documentElement.addEventListener('pointerleave', onLeave);
+  window.addEventListener('blur', onLeave);
+
+  function resize() {
+    const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight);
+    if (canvas.width === Math.round(w * renderer.getPixelRatio()) && canvas.height === Math.round(h * renderer.getPixelRatio())) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+
+  /* shape cycle: the outgoing shape eases 1 -> 0.85 while the incoming one eases 0.85 -> 1, 700ms */
+  const SWAP_MS = 700, MIN_SCALE = 0.85;
+  let current = initial, swap = null;
+
+  function finishSwap() {
+    if (!swap) return;
+    meshes[swap.from].visible = false; meshes[swap.from].scale.setScalar(1);
+    meshes[swap.to].visible = true;   meshes[swap.to].scale.setScalar(1);
+    current = swap.to; swap = null;
+  }
+  function showShape(index, instant) {
+    const next = ((index % meshes.length) + meshes.length) % meshes.length;
+    finishSwap();
+    if (instant || next === current) {
+      meshes.forEach(function (m, i) { m.visible = i === next; m.scale.setScalar(1); });
+      current = next;
+      return;
+    }
+    const out = meshes[current], inc = meshes[next];
+    swap = { from: current, to: next, start: 0, running: false };
+    out.visible = true; out.scale.setScalar(1);         /* outgoing starts at 1 and eases down to 0.85 */
+    inc.visible = true; inc.scale.setScalar(MIN_SCALE); /* incoming starts at 0.85 and eases up to 1 */
+  }
+
+  function step(dt, now) {
+    meshes.forEach(function (m) { if (m.visible) m.rotation.y += SPIN * dt; });   /* slow rotation */
+    if (swap) {
+      if (!swap.running) { swap.start = now; swap.running = true; }
+      const p = clamp01((now - swap.start) / SWAP_MS, 0, 1);
+      const ease = 1 - Math.pow(1 - p, 3);
+      meshes[swap.from].scale.setScalar(1 - (1 - MIN_SCALE) * ease);
+      meshes[swap.to].scale.setScalar(MIN_SCALE + (1 - MIN_SCALE) * ease);
+      if (p >= 1) finishSwap();
+    }
+    rig.rotation.x += ((BASE_X + pointer.y * TILT_X) - rig.rotation.x) * LERP;
+    rig.rotation.y += ((pointer.x * TILT_Y) - rig.rotation.y) * LERP;
+  }
+  function draw() { renderer.render(scene, camera); }
+
+  /* static pose for prefers-reduced-motion: first shape, base rotations, no swap, no spin */
+  function staticPose() {
+    rig.rotation.set(0.12, 0.14, 0);
+    current = 0; swap = null;
+    meshes.forEach(function (m, i) {
+      m.visible = i === 0;
+      m.scale.setScalar(1);
+      m.rotation.set(shapes[i].rotation[0], shapes[i].rotation[1], shapes[i].rotation[2]);
+    });
+  }
+
+  let raf = null, last = 0, onScreen = true;
+
+  function animating() { return !reduceQuery.matches && onScreen && !document.hidden; }
+
+  function tick(now) {
+    raf = null;
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+    last = now;
+    step(dt, now);
+    draw();
+    if (animating()) raf = window.requestAnimationFrame(tick);
+  }
+  function play() {
+    resize();
+    if (animating()) {
+      if (raf === null) { last = 0; raf = window.requestAnimationFrame(tick); }
+    } else {
+      if (raf !== null) { window.cancelAnimationFrame(raf); raf = null; }
+      if (reduceQuery.matches) {         /* reduced motion: one static frame, loop stopped */
+        staticPose();
+        draw();
+      }
+      /* hidden tab / scrolled off-screen: just pause; the current pose and any swap stay put */
+    }
+  }
+
+  /* the classic script steps the header dots every 4s and fires this on the same beat */
+  window.addEventListener('plum:hero-step', function (e) {
+    if (reduceQuery.matches) return;
+    showShape(e && e.detail ? e.detail.index : current + 1, false);
+  });
+
+  /* pause off-screen and in background tabs */
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) { onScreen = entries[0].isIntersecting; play(); }, { threshold: 0 }).observe(stage);
+  }
+  document.addEventListener('visibilitychange', play);
+  if (reduceQuery.addEventListener) reduceQuery.addEventListener('change', play);
+  if ('ResizeObserver' in window) { new ResizeObserver(function () { resize(); draw(); }).observe(stage); }
+  else { window.addEventListener('resize', function () { resize(); draw(); }); }
+
+  stage.classList.add('is-live');        /* hides the CSS stand-in */
+  play();
+}
+</script>
+<script>
+(function(){
+  'use strict';
+  var backLayer = document.querySelector('.orbit');
+  var backWorld = backLayer ? backLayer.querySelector('.orbit-world') : null;
+  if(!backWorld) return;
+  var frontLayer = document.querySelector('.orbit--front');
+  var frontWorld = frontLayer ? frontLayer.querySelector('.orbit-world') : null;
+  var heroEl = document.querySelector('.hero');
+  var scriptEl = heroEl ? heroEl.querySelector('.wordmark__script') : null;
+  var stageEl = document.getElementById('stage');
+  var taglineEl = heroEl ? heroEl.querySelector('.tagline') : null;
+
+  var reduceMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var narrowMq = window.matchMedia ? window.matchMedia('(max-width: 720px)') : null;
+  var reduce = !!(reduceMq && reduceMq.matches);
+
+  /* six cards, 60 degrees apart; the three lookbook shots repeat.
+     Desktop: 140x186 cards on a radius that starts at 430px; layout() shrinks it until the ring's
+     whole swept envelope fits between the script line and the tagline and inside the side edges.
+     Under 720px: 78x104 cards (CSS) on a min(150px, 34vw) radius, lifted straight under the script
+     line so the gap stays inside --ring-gap..--ring-gap+6px at every rotation angle. */
+  var IMAGES = ['img03.webp', 'img05.webp', 'img06.webp'];
+  var COUNT = 6, STEP = 360 / COUNT;
+  var RADIUS_DESKTOP = 430, RADIUS_MIN = 190, RADIUS_NARROW_MAX = 150, RADIUS_NARROW_VW = 34;
+  var GAP = 12;            /* script line -> first card of the swept envelope (--ring-gap) */
+  var EDGE = 12;           /* clearance kept to the left / right viewport edge */
+  var TAG_GAP = 10;        /* the ring and the floating sphere stay this far above the tagline box */
+  var FLOAT = 12;          /* heroFloat travel, ±12px */
+  var STAGE_DROP = 8;      /* desktop --stage-drop */
+  var SPHERE_HALF = 0.34;  /* sphere visual half-height as a fraction of --card-h */
+  var desktopRadius = RADIUS_DESKTOP;
+  var spin = 0;
+
+  function narrow(){ return !!(narrowMq && narrowMq.matches); }
+  function ringRadius(){
+    return narrow() ? Math.min(RADIUS_NARROW_MAX, window.innerWidth * RADIUS_NARROW_VW / 100) : desktopRadius;
+  }
+
+  var cards = [];
+  for(var i = 0; i < COUNT; i++){
+    var angle = i * STEP;                                  /* 0, 60, 120, 180, 240, 300 */
+    var card = document.createElement('div');
+    card.className = 'orbit-card';
+    card._rad = angle * Math.PI / 180;                     /* fixed angle on the ring; the world carries the spin */
+    var img = document.createElement('img');
+    img.src = IMAGES[i % IMAGES.length];
+    img.alt = '';                       /* the whole ring is decorative and aria-hidden */
+    img.width = 140; img.height = 186;
+    img.draggable = false;
+    img.decoding = 'async';
+    card.appendChild(img);
+    backWorld.appendChild(card);
+    cards.push(card);
+  }
+
+  /* card i sits at translateX(sin(angle) * R) translateZ(cos(angle) * R) in the ring; pose() appends
+     its facing rotation, so only the position part is stored here. */
+  function place(R){
+    for(var i = 0; i < cards.length; i++){
+      var a = cards[i]._rad;
+      cards[i]._base =
+        'translateX(' + (Math.sin(a) * R).toFixed(2) + 'px) ' +
+        'translateZ(' + (Math.cos(a) * R).toFixed(2) + 'px)';
+    }
+  }
+
+  /* write the ring pose for a given spin angle and radius:
+     - turn the world: rotateX(12deg) rotateZ(-2deg) rotateY(angle);
+     - billboard every card: the world's rotation is undone on the card itself, in reverse order
+       (rotateY(-angle) rotateZ(2deg) rotateX(-12deg)), so world x card = identity and the card
+       always faces the camera square-on, never edge-on;
+     - sort each card by where it currently is on the ring. cos(fixed angle + angle) is the card's z:
+       positive = near half (opacity .95, front layer, over the sphere), negative = far half
+       (opacity .35, rear layer, behind the sphere). Both layers sit under the wordmark. */
+  function pose(angle, R){
+    place(R);
+    var tilt = 'rotateX(12deg) rotateZ(-2deg) rotateY(' + angle.toFixed(5) + 'rad)';
+    var face = 'rotateY(' + (-angle).toFixed(5) + 'rad) rotateZ(2deg) rotateX(-12deg)';
+    backWorld.style.transform = tilt;
+    if(frontWorld) frontWorld.style.transform = tilt;
+    for(var i = 0; i < cards.length; i++){
+      var card = cards[i];
+      card.style.transform = card._base + ' ' + face;
+      var near = Math.cos(card._rad + angle) > 0;
+      card.classList.toggle('is-near', near);
+      var target = near && frontWorld ? frontWorld : backWorld;
+      if(card.parentNode !== target) target.appendChild(card);
+    }
+  }
+  function paint(){ pose(spin, ringRadius()); }
+
+  /* Measure the ring's swept envelope for a candidate radius using the real CSS 3D projection:
+     step the spin through one 60-degree period (the six cards are identical in geometry) and
+     union the six cards' bounding boxes. Returns distances from the ring centre. */
+  function probe(R){
+    var top = Infinity, bottom = -Infinity, half = 0, origin = null;
+    for(var k = 0; k < 12; k++){
+      pose(k * 5 * Math.PI / 180, R);
+      origin = backWorld.getBoundingClientRect();          /* 0x0 world box: its corner is the ring centre */
+      for(var i = 0; i < cards.length; i++){
+        var r = cards[i].getBoundingClientRect();
+        if(r.top < top) top = r.top;
+        if(r.bottom > bottom) bottom = r.bottom;
+        var side = Math.max(Math.abs(r.left - origin.left), Math.abs(r.right - origin.left));
+        if(side > half) half = side;
+      }
+    }
+    pose(spin, R);
+    return { top: origin.top - top, bottom: bottom - origin.top, half: half };
+  }
+
+  /* Fit the ring to the free band between the script line and the tagline (desktop) or lift it
+     straight under the script line (phones), then store its centre as --ring-y on the hero so
+     the world, the perspective origin and the stage all follow. */
+  function layout(){
+    if(!heroEl || !scriptEl || !taglineEl) return;
+    var heroTop = heroEl.getBoundingClientRect().top;
+    /* use the script line's glyph box (not just the clipped element box): the rotated italic
+       face overhangs its box a little, so its bottom is the higher of the element and the text
+       range. The ring is fitted below this line, so no card can enter it at any angle. */
+    var scriptBottom = scriptEl.getBoundingClientRect().bottom - heroTop;
+    if(document.createRange){
+      var range = document.createRange();
+      range.selectNodeContents(scriptEl);
+      var glyphBottom = range.getBoundingClientRect().bottom - heroTop;
+      if(glyphBottom > scriptBottom) scriptBottom = glyphBottom;
+    }
+    var p, R, k, it;
+    if(narrow()){
+      R = Math.min(RADIUS_NARROW_MAX, window.innerWidth * RADIUS_NARROW_VW / 100);
+      p = probe(R);
+      heroEl.style.setProperty('--ring-y', (scriptBottom + GAP + p.top).toFixed(2) + 'px');
+      paint();
+      return;
+    }
+    var tagTop = taglineEl.getBoundingClientRect().top - heroTop;
+    var cardH = stageEl ? stageEl.getBoundingClientRect().height : 0;
+    var sphereExt = STAGE_DROP + SPHERE_HALF * cardH + FLOAT;  /* ring centre -> lowest sphere edge */
+    var availW = window.innerWidth - 2 * EDGE;
+    var availH = tagTop - scriptBottom - TAG_GAP;
+    R = RADIUS_DESKTOP;
+    p = probe(R);
+    for(it = 0; it < 8; it++){
+      var needW = p.half * 2 + 2 * EDGE;
+      var needH = GAP + p.top + Math.max(p.bottom, sphereExt) + TAG_GAP;
+      k = Math.min(1, availW / needW, availH / needH);
+      if(k > 0.995) break;
+      R = Math.max(RADIUS_MIN, R * k * 0.98);
+      p = probe(R);
+    }
+    desktopRadius = R;
+    heroEl.style.setProperty('--ring-y', (scriptBottom + GAP + p.top).toFixed(2) + 'px');
+    paint();
+  }
+
+  /* ---------- animation: one lap every 48s, paused off-screen and in background tabs ---------- */
+  var LAP_SECONDS = 48;
+  var SPEED = (Math.PI * 2) / LAP_SECONDS;                  /* radians per second */
+  var raf = null, last = 0, onScreen = true;
+
+  function animating(){ return !reduce && onScreen && !document.hidden; }
+
+  function tick(now){
+    raf = null;
+    var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+    last = now;
+    spin = (spin + SPEED * dt) % (Math.PI * 2);
+    paint();
+    if(animating()) raf = window.requestAnimationFrame(tick);
+  }
+  function play(){
+    if(animating()){
+      if(raf === null){ last = 0; raf = window.requestAnimationFrame(tick); }
+    } else {
+      if(raf !== null){ window.cancelAnimationFrame(raf); raf = null; }
+      if(reduce){ spin = 0; paint(); }                      /* reduced motion: fixed tilted ring */
+    }
+  }
+
+  place(desktopRadius);
+  layout();
+
+  /* pause off-screen and in background tabs, like the hero scene.
+     Watch the full-size .orbit layer, not the 0x0 world (zero-area targets never intersect). */
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(entries){ onScreen = entries[0].isIntersecting; play(); }, { threshold: 0 }).observe(backLayer || backWorld);
+  }
+  document.addEventListener('visibilitychange', play);
+  if(reduceMq && reduceMq.addEventListener){
+    reduceMq.addEventListener('change', function(e){ reduce = e.matches; play(); });
+  }
+  /* refit on resize (the 720px breakpoint changes the radius) and once the fonts have settled */
+  var relayoutQueued = false;
+  function queueLayout(){
+    if(relayoutQueued) return;
+    relayoutQueued = true;
+    window.requestAnimationFrame(function(){ relayoutQueued = false; layout(); });
+  }
+  window.addEventListener('resize', queueLayout, { passive: true });
+  window.addEventListener('load', queueLayout);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(queueLayout);
+  play();
+})();
+</script>
+<script>
+/* night plates: scroll parallax. Each section's plate shifts vertically as the section crosses
+   the viewport (the --plate-y custom property feeds background-position on the section's
+   ::before), so every scene slides at its own depth behind the text. Reduced motion: the
+   offsets are removed and every plate holds still. */
+(function(){
+  'use strict';
+  var hosts = Array.prototype.slice.call(document.querySelectorAll('.hero, .lookbook, .menu, .book, .site-foot'));
+  if(!hosts.length) return;
+  var reduceMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var ticking = false;
+  function clear(){ hosts.forEach(function(el){ el.style.removeProperty('--plate-y'); }); }
+  function paint(){
+    ticking = false;
+    if(reduceMq && reduceMq.matches){ clear(); return; }
+    var vh = window.innerHeight || 800;
+    hosts.forEach(function(el){
+      var r = el.getBoundingClientRect();
+      if(r.bottom < -160 || r.top > vh + 160) return;             /* only sections near the viewport */
+      var t = (r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2);   /* -1 .. 1 as it crosses the view */
+      t = Math.max(-1, Math.min(1, t));
+      el.style.setProperty('--plate-y', (-t * 44).toFixed(1) + 'px');
+    });
+  }
+  function onScroll(){ if(!ticking){ ticking = true; window.requestAnimationFrame(paint); } }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  if(reduceMq && reduceMq.addEventListener) reduceMq.addEventListener('change', onScroll);
+  paint();
+})();
+</script>
+</body>
+</html>
+
