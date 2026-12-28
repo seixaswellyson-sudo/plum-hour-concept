@@ -277,6 +277,10 @@ section{padding:clamp(72px,12vh,160px) var(--pad)}
   text-align:right;
 }
 
+/* ---------- Marquee ---------- */
+.marquee{overflow:hidden; border-top:1px solid rgba(244,234,225,.18); border-bottom:1px solid rgba(244,234,225,.18); padding:14px 0; display:flex}
+.marquee__row{display:flex; flex:0 0 auto; white-space:nowrap; font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--cream-dim); padding-right:2ch}
+
 /* ---------- Mobile ---------- */
 @media (max-width:719.98px){
   .brandmark{display:none}
@@ -817,6 +821,7 @@ section{padding:clamp(72px,12vh,160px) var(--pad)}
 @media (prefers-reduced-motion: reduce){
   .objwrap{will-change:auto}
   .hero__glow{animation:none}
+  .marquee{display:none}
 }
 
 .hero{
@@ -942,6 +947,11 @@ section{padding:clamp(72px,12vh,160px) var(--pad)}
   <div class="hero__cue">Scroll</div>
   <div class="hero__foot">Concept 02 — Butter</div>
 </section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee__row">PLUM AFTER HOURS - CHROME - MILK - PLUM - GLOSS - PLUM AFTER HOURS - CHROME - MILK - PLUM - GLOSS - PLUM AFTER HOURS - CHROME - MILK - PLUM - GLOSS - PLUM AFTER HOURS - CHROME - MILK - PLUM - GLOSS - PLUM AFTER HOURS - CHROME - MILK - PLUM - GLOSS - PLUM AFTER HOURS - CHROME - MILK - PLUM - GLOSS - </div>
+  <div class="marquee__row">PLUM AFTER HOURS - CHROME - MILK - PLUM - GLOSS - PLUM AFTER HOURS - CHROME - MILK - PLUM - GLOSS - PLUM AFTER HOURS - CHROME - MILK - PLUM - GLOSS - PLUM AFTER HOURS - CHROME - MILK - PLUM - GLOSS - PLUM AFTER HOURS - CHROME - MILK - PLUM - GLOSS - PLUM AFTER HOURS - CHROME - MILK - PLUM - GLOSS - </div>
+</div>
 
 <section class="look" id="lookbook">
   <div class="eyebrow">01 — Lookbook</div>
@@ -1373,34 +1383,18 @@ section{padding:clamp(72px,12vh,160px) var(--pad)}
   } catch (e) { console.warn(e); }
 
   try {
+    if (hasGsap && !reduce) {
+      gsap.to('.marquee__row',{xPercent:-100, repeat:-1, duration:18, ease:'none'});
+    }
+  } catch (e) { console.warn(e); }
+
+  try {
     var revealSelector = '.h2, .lede, .eyebrow, .card, .row, .step, .stats li, .btn-book, .hours, .faq details';
     var revealItems = Array.prototype.slice.call(document.querySelectorAll(revealSelector));
     revealItems.forEach(function(el){ el.classList.add('reveal'); });
-    if (revealItems.length && 'IntersectionObserver' in window) {
-      var revealIO = new IntersectionObserver(function(entries, obs){
-        var groups = new Map();
-        entries.forEach(function(entry){
-          if (!entry.isIntersecting) return;
-          var parent = entry.target.parentElement;
-          if (!groups.has(parent)) groups.set(parent, []);
-          groups.get(parent).push(entry.target);
-        });
-        groups.forEach(function(els, parent){
-          els.sort(function(a, b){
-            if (a === b) return 0;
-            return (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1;
-          });
-          els.forEach(function(el){
-            if (els.length > 1 && parent) {
-              var idx = Array.prototype.indexOf.call(parent.children, el);
-              el.style.transitionDelay = (Math.max(0, idx) * 70) + 'ms';
-            }
-            el.classList.add('is-in');
-            obs.unobserve(el);
-          });
-        });
-      }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
-      revealItems.forEach(function(el){ revealIO.observe(el); });
+    if (revealItems.length && hasGsap && typeof ScrollTrigger !== 'undefined') {
+      gsap.registerPlugin(ScrollTrigger);
+      ScrollTrigger.batch('.reveal', {start:'top 88%', onEnter: b => gsap.to(b, {opacity:1, y:0, duration:.9, ease:'expo.out', stagger:.07, overwrite:true})});
     } else {
       revealItems.forEach(function(el){ el.classList.add('is-in'); });
     }
