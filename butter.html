@@ -816,6 +816,41 @@ section{padding:clamp(72px,12vh,160px) var(--pad)}
   .objwrap{will-change:auto}
   .hero__glow{animation:none}
 }
+
+.hero{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+.hero__object{
+  width:clamp(190px, 23vw, 360px);
+  top:clamp(230px, 33vh, 360px);
+  left:50%;
+  transform:translateX(-50%);
+  aspect-ratio:3/4;
+}
+.hero__tagline{
+  position:relative;
+  z-index:4;
+  margin:clamp(18px, 3vw, 28px) auto 0;
+  max-width:34ch;
+}
+.w-heavy{
+  font-size:clamp(76px, 16vw, 250px);
+}
+.w-script{
+  font-size:clamp(40px, 8vw, 126px);
+}
+@media (max-width:720px){
+  .hero__object{
+    width:clamp(180px, 52vw, 280px);
+    position:relative;
+    left:auto;
+    transform:none;
+    margin:28px auto 0;
+    top:auto;
+  }
+}
 </style>
 </head>
 <body>
