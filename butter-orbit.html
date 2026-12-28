@@ -30,7 +30,9 @@
   --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --wm:clamp(62px,16vw,290px);
   --script:calc(var(--wm) * .5);
-  --card-w:clamp(240px,min(22vw,38vh),300px);
+  /* sphere box (the stage): capped at 30vw / 300px; the 32.5vh term only kicks in on short
+     screens so the lower composition (sphere top at 54% + tagline) still fits one viewport. */
+  --card-w:min(30vw,300px,32.5vh);
   --card-h:calc(var(--card-w) * 4 / 3);
   --gutter:clamp(18px,4vw,56px);
   --ease-out:cubic-bezier(.22,1,.36,1);
@@ -124,8 +126,8 @@ a{color:inherit}
 
 /* lockup */
 .hero__main{
-  position:relative;flex:1 1 auto;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:static;flex:1 1 auto;   /* static so .stage is placed against .hero; wordmark sits at the top, tagline at the bottom */
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
   padding-block:clamp(8px,1.8vh,26px);
   min-height:0;
 }
@@ -152,11 +154,15 @@ a{color:inherit}
   padding-right:.1em; /* keeps the last flourish inside the layout box */
 }
 
-/* three.js stage: sits in the exact box the photo card used to occupy */
+/* three.js stage: the sphere's box, placed against the hero itself instead of the text flow.
+   The visible object starts ~25% down its canvas (camera fov 34 at z 5.4), so
+   top = 54% of the hero − 25% of the box puts the sphere's top edge just below the script
+   line, about 54% of the hero height, with the tagline beneath it. */
 .stage{
-  position:relative;z-index:2;flex:none;
+  position:absolute;left:50%;z-index:2;
+  top:calc(54% - var(--card-h) * .25);
   width:var(--card-w);height:var(--card-h);
-  margin-top:calc(var(--script) * .015);
+  margin-left:calc(var(--card-w) / -2);
   will-change:transform;
 }
 /* floats up and down 12px on a 6 second loop (3s each way, sine ease) */
@@ -168,7 +174,7 @@ a{color:inherit}
 }
 /* CSS stand-in shown until WebGL is live, or when the CDN / WebGL is unavailable */
 .stage__fallback{
-  position:absolute;inset:7% 8% 15%;border-radius:50%;
+  position:absolute;inset:25% 18% 27%;border-radius:50%;
   background:radial-gradient(circle at 32% 26%, #fff3e6 0%, #ffc2e0 9%, #ff5fa8 22%, #a12a70 44%, #4a1033 68%, #1c0616 100%);
   box-shadow:
     inset -22px -30px 46px rgba(8,1,6,.72),
@@ -184,8 +190,11 @@ a{color:inherit}
 .stage:not(.is-live) .stage__fallback{opacity:1}
 
 /* 21st.dev-style orbit cards: six photo cards circling the hero centre in 3D.
-   The ring sits at z-index 2 in the hero; the stage (also z-index 2) comes later in the DOM,
-   so the chrome object stays in front while the cards travel around it. */
+   Two identical layers share the ring's coordinate frame: the back .orbit sits before .hero__main
+   (z-index 2, so it paints under the stage) and the front .orbit--front sits after it (z-index 2,
+   so it paints over the stage and the wordmark, still under the tagline at z-index 3). Each frame
+   the script moves a card into the front layer while it is on the near half of the ring and back
+   into the rear layer while it is on the far half. */
 .orbit{
   position:absolute;inset:0;z-index:2;
   perspective:1800px;perspective-origin:50% 55%;
@@ -199,13 +208,15 @@ a{color:inherit}
   will-change:transform;
 }
 .orbit-card{
-  position:absolute;width:150px;height:200px;margin:-100px 0 0 -75px;
+  position:absolute;width:140px;height:186px;margin:-93px 0 0 -70px;
   border-radius:14px;overflow:hidden;
   transform-style:preserve-3d;
   box-shadow:0 18px 40px -20px rgba(0,0,0,.7);
-  opacity:.85;
+  opacity:.35;                       /* far side of the ring; the script adds .is-near each frame */
+  transition:opacity .4s ease;
   background:var(--plum-2);
 }
+.orbit-card.is-near{opacity:.95}   /* near side of the ring, in front of the sphere */
 .orbit-card img{width:100%;height:100%;object-fit:cover}
 
 /* marquee strip, flush under the hero: pink uppercase on plum, scrolling right to left every 18s */
@@ -406,7 +417,6 @@ main{display:block}
   .nav{flex:1 1 100%;justify-content:space-between;gap:6px}
   .pill{padding:0 13px;font-size:.6875rem;letter-spacing:.09em}
   .hero__main{padding-block:clamp(12px,2.6vh,30px)}
-  .stage{margin-top:calc(var(--script) * .055)}
   .tagline{letter-spacing:.16em;padding-top:14px}
   .sec-head h2 .script{display:block;margin:6px 0 0 -.2em}
 }
@@ -418,11 +428,12 @@ main{display:block}
 
 @media (max-width:350px){
   .pill{padding:0 10px;font-size:.625rem;letter-spacing:.06em}
-  :root{--card-w:210px}
 }
 
-@media (min-width:601px) and (max-height:780px){
-  :root{--card-w:clamp(240px,min(22vw,32vh),300px)}
+/* phones and small tablets: smaller sphere and cards, ring radius min(330px, 40vw) comes from the script */
+@media (max-width:720px){
+  :root{--card-w:min(46vw,190px)}
+  .orbit-card{width:92px;height:122px;margin:-61px 0 0 -46px}
 }
 
 /* motion preferences: keep the composition, drop the movement */
@@ -473,6 +484,11 @@ main{display:block}
     </div>
 
     <p class="tagline">A nail studio that opens at six and closes when the light does.</p>
+  </div>
+
+  <!-- near half of the ring: the script moves cards here so they pass in front of the sphere -->
+  <div class="orbit orbit--front" aria-hidden="true">
+    <div class="orbit-world"></div>
   </div>
 </header>
 
@@ -960,33 +976,55 @@ function start(THREE) {
 <script>
 (function(){
   'use strict';
-  var world = document.querySelector('.orbit-world');
-  if(!world) return;
+  var backLayer = document.querySelector('.orbit');
+  var backWorld = backLayer ? backLayer.querySelector('.orbit-world') : null;
+  if(!backWorld) return;
+  var frontLayer = document.querySelector('.orbit--front');
+  var frontWorld = frontLayer ? frontLayer.querySelector('.orbit-world') : null;
 
   var reduceMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var narrowMq = window.matchMedia ? window.matchMedia('(max-width: 720px)') : null;
   var reduce = !!(reduceMq && reduceMq.matches);
 
-  /* six cards, 60 degrees apart, on a 330px radius; the three lookbook shots repeat */
+  /* six cards, 60 degrees apart; the three lookbook shots repeat.
+     Desktop: 430px radius with 140x186 cards. Under 720px: min(330px, 40vw) radius with 92x122 cards
+     (the card sizes live in the 720px media query; both come from ringRadius() below). */
   var IMAGES = ['img03.webp', 'img05.webp', 'img06.webp'];
-  var COUNT = 6, STEP = 360 / COUNT, RADIUS = 330;
+  var COUNT = 6, STEP = 360 / COUNT;
+  var RADIUS_DESKTOP = 430, RADIUS_NARROW_MAX = 330, RADIUS_NARROW_VW = 40;
+
+  function ringRadius(){
+    if(narrowMq && narrowMq.matches) return Math.min(RADIUS_NARROW_MAX, window.innerWidth * RADIUS_NARROW_VW / 100);
+    return RADIUS_DESKTOP;
+  }
+
+  var cards = [];
   for(var i = 0; i < COUNT; i++){
     var angle = i * STEP;                                  /* 0, 60, 120, 180, 240, 300 */
-    var rad = angle * Math.PI / 180;
     var card = document.createElement('div');
     card.className = 'orbit-card';
-    /* card i: translateX(sin(angle) * 330) translateZ(cos(angle) * 330) rotateY(-angle) */
-    card.style.transform =
-      'translateX(' + (Math.sin(rad) * RADIUS).toFixed(2) + 'px) ' +
-      'translateZ(' + (Math.cos(rad) * RADIUS).toFixed(2) + 'px) ' +
-      'rotateY(' + (-angle) + 'deg)';
+    card._rad = angle * Math.PI / 180;                     /* fixed angle on the ring; the world carries the spin */
     var img = document.createElement('img');
     img.src = IMAGES[i % IMAGES.length];
     img.alt = '';                       /* the whole ring is decorative and aria-hidden */
-    img.width = 150; img.height = 200;
+    img.width = 140; img.height = 186;
     img.draggable = false;
     img.decoding = 'async';
     card.appendChild(img);
-    world.appendChild(card);
+    backWorld.appendChild(card);
+    cards.push(card);
+  }
+
+  /* card i: translateX(sin(angle) * R) translateZ(cos(angle) * R) rotateY(-angle) */
+  function place(){
+    var R = ringRadius();
+    for(var i = 0; i < cards.length; i++){
+      var a = cards[i]._rad;
+      cards[i].style.transform =
+        'translateX(' + (Math.sin(a) * R).toFixed(2) + 'px) ' +
+        'translateZ(' + (Math.cos(a) * R).toFixed(2) + 'px) ' +
+        'rotateY(' + (-i * STEP) + 'deg)';
+    }
   }
 
   /* the world keeps its rotateX(12deg) rotateZ(-2deg) tilt and glides around Y, one lap every 48s */
@@ -994,9 +1032,22 @@ function start(THREE) {
   var SPEED = (Math.PI * 2) / LAP_SECONDS;                  /* radians per second */
   var spin = 0, raf = null, last = 0, onScreen = true;
 
+  /* every frame: turn the world, then sort each card by where it currently is on the ring.
+     cos(fixed angle + spin) is the card's z: positive = near half (opacity .95, front layer, over the
+     sphere), negative = far half (opacity .35, rear layer, behind the sphere). */
   function paint(){
-    world.style.transform = 'rotateX(12deg) rotateZ(-2deg) rotateY(' + spin.toFixed(5) + 'rad)';
+    var tilt = 'rotateX(12deg) rotateZ(-2deg) rotateY(' + spin.toFixed(5) + 'rad)';
+    backWorld.style.transform = tilt;
+    if(frontWorld) frontWorld.style.transform = tilt;
+    for(var i = 0; i < cards.length; i++){
+      var card = cards[i];
+      var near = Math.cos(card._rad + spin) > 0;
+      card.classList.toggle('is-near', near);
+      var target = near && frontWorld ? frontWorld : backWorld;
+      if(card.parentNode !== target) target.appendChild(card);
+    }
   }
+  place();
   paint();
 
   function animating(){ return !reduce && onScreen && !document.hidden; }
@@ -1018,14 +1069,17 @@ function start(THREE) {
     }
   }
 
-  /* pause off-screen and in background tabs, like the hero scene */
+  /* pause off-screen and in background tabs, like the hero scene.
+     Watch the full-size .orbit layer, not the 0x0 world (zero-area targets never intersect). */
   if('IntersectionObserver' in window){
-    new IntersectionObserver(function(entries){ onScreen = entries[0].isIntersecting; play(); }, { threshold: 0 }).observe(world);
+    new IntersectionObserver(function(entries){ onScreen = entries[0].isIntersecting; play(); }, { threshold: 0 }).observe(backLayer || backWorld);
   }
   document.addEventListener('visibilitychange', play);
   if(reduceMq && reduceMq.addEventListener){
     reduceMq.addEventListener('change', function(e){ reduce = e.matches; play(); });
   }
+  /* the 720px breakpoint changes the radius (desktop 430px, under 720px min(330px, 40vw)) */
+  window.addEventListener('resize', function(){ place(); paint(); }, { passive: true });
   play();
 })();
 </script>
