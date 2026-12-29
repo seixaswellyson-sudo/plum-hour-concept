@@ -514,25 +514,35 @@ main{display:block}
 .book__alt a:hover{text-decoration-color:var(--cream)}
 
 .site-foot{
-  background-color:#12040f;          /* the footer carries no photo (see .site-foot::before) */
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;
-  padding:22px var(--gutter) calc(22px + env(safe-area-inset-bottom,0px));
-  border-top:1px solid var(--line);
-  color:var(--cream-70);font-size:1rem;
+  background-color:#12040f;          /* the closing scene: no photo, see .site-foot::before / ::after */
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;
+  padding:clamp(76px,13vh,136px) var(--gutter) calc(clamp(56px,10vh,104px) + env(safe-area-inset-bottom,0px));
+  color:var(--cream);font-size:1rem;
 }
-.site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;text-decoration:none;color:var(--cream-70)}
-.site-foot a:hover{color:var(--cream)}
-/* footer background: a deep plum field with a soft pink/violet neon glow and fine film grain
-   (inline SVG noise), matching the palette - no photo, and nothing to animate. */
+.site-foot span{letter-spacing:.04em;color:var(--cream)}
+.site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;text-decoration:none;color:var(--cream);letter-spacing:.04em}
+.site-foot a:hover{color:#fff}
+/* footer closing scene, no photo: a deep plum field that lifts toward the bottom edge, where a
+   large soft pink neon glow bleeds up into the page plus a cooler violet echo on the right, all
+   under fine film grain (inline SVG noise). Nothing here animates. */
 .site-foot::before{
   content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .96 0 0 0 0 .78 0 0 0 0 .88 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.5'/%3E%3C/svg%3E"),
-    radial-gradient(38% 150% at 16% 50%, rgba(255,62,164,.30) 0%, rgba(255,62,164,0) 70%),
-    radial-gradient(34% 140% at 84% 45%, rgba(140,86,255,.24) 0%, rgba(140,86,255,0) 72%),
-    linear-gradient(180deg, var(--plum) 0%, #180614 46%, #0f030d 100%);
-  background-repeat:repeat,no-repeat,no-repeat,no-repeat;
-  background-size:180px 180px,100% 100%,100% 100%,100% 100%;
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .96 0 0 0 0 .78 0 0 0 0 .88 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.55'/%3E%3C/svg%3E"),
+    radial-gradient(62% 150% at 50% 112%, rgba(255,74,168,.62) 0%, rgba(255,70,164,.30) 34%, rgba(255,66,160,.10) 58%, rgba(255,66,160,0) 78%),
+    radial-gradient(44% 120% at 88% 96%, rgba(150,92,255,.34) 0%, rgba(150,92,255,0) 70%),
+    radial-gradient(40% 110% at 10% 100%, rgba(255,96,120,.20) 0%, rgba(255,96,120,0) 72%),
+    linear-gradient(180deg, var(--plum) 0%, #1b0617 38%, #280a21 70%, #3a0e2f 100%);
+  background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat;
+  background-size:180px 180px,100% 100%,100% 100%,100% 100%,100% 100%;
+}
+/* footer vignette + soft top blend: corners fall to plum-black while the glow stays brightest at
+   the bottom centre; the first 90px fade to the page colour so the booking scene above blends in */
+.site-foot::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    linear-gradient(180deg, var(--plum) 0%, rgba(23,4,16,0) 90px),
+    radial-gradient(115% 130% at 50% 58%, rgba(8,1,7,0) 34%, rgba(8,1,7,.42) 72%, rgba(6,1,6,.82) 100%);
 }
 
 /* ---------- responsive ---------- */
@@ -839,38 +849,127 @@ main{display:block}
     c.addEventListener('click', function(){ filter(c.getAttribute('data-filter')); });
   });
 
-  /* ---------- scroll reveals: fade up 24px in 0.6s, 70ms stagger, once each ---------- */
-  var revealEls = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
-  var revealIO = null;
-  if(revealEls.length){
-    if(reduce || !('IntersectionObserver' in window)){
-      /* reduced motion, or no IO support: show everything immediately */
+  /* ---------- scroll reveals, below the hero: gentle, once only, slow-fast-slow ----------
+     - headings: split into visual lines, each line rising out of its own overflow mask
+     - body copy, list rows, pills: fade up 24px, 70ms stagger, 0.8s
+     - gallery images: tile fades while its frame settles from 1.06 scale to 1 over 900ms
+     - buttons / CTAs ([data-reveal-last]): fade up last, after the copy in the same batch
+     Reduced motion (or no IntersectionObserver): nothing is split or hidden, all is visible. */
+  var heads = Array.prototype.slice.call(document.querySelectorAll('.lookbook h2, .menu h2, .book h2, .dish__name'));
+  var revealEls = [];
+  var revealIO = null, headIO = null;
+  var ioOpts = { rootMargin: '0px 0px -6% 0px', threshold: 0.1 };
+  function canAnimate(){ return !(reduceMq && reduceMq.matches) && ('IntersectionObserver' in window); }
+
+  /* Split a heading into visual lines. Words become inline tokens; an inline accent such as
+     <span class="script">after dark</span> stays whole. A token begins a new visual line when
+     it starts left of the token before it (i.e. the text wrapped). Each line is rebuilt as
+     <span class="hmask"><span class="hline">...</span></span>. */
+  function splitHeading(el){
+    var tokens = [];
+    Array.prototype.slice.call(el.childNodes).forEach(function(n){
+      if(n.nodeType === 3){
+        n.nodeValue.split(/\s+/).forEach(function(w){ if(w) tokens.push({ text: w }); });
+      } else if(n.nodeType === 1){
+        if(n.tagName === 'BR') return;
+        if(n.classList.contains('script') || !n.children.length){ tokens.push({ node: n.cloneNode(true) }); return; }
+        n.textContent.split(/\s+/).forEach(function(w){ if(w) tokens.push({ text: w }); });
+      }
+    });
+    if(!tokens.length) return;
+    el.textContent = '';
+    var spans = [];
+    tokens.forEach(function(t){
+      var w = document.createElement('span');
+      w.className = 'hw';
+      if(t.node) w.appendChild(t.node); else w.textContent = t.text;
+      el.appendChild(w); el.appendChild(document.createTextNode(' '));
+      spans.push(w);
+    });
+    var lines = [], cur = [], prevLeft = null;
+    spans.forEach(function(w){
+      var left = w.getBoundingClientRect().left;
+      if(prevLeft !== null && left < prevLeft - 1){ lines.push(cur); cur = []; }
+      cur.push(w); prevLeft = left;
+    });
+    if(cur.length) lines.push(cur);
+    el.textContent = '';
+    lines.forEach(function(ws){
+      var mask = document.createElement('span'); mask.className = 'hmask';
+      var line = document.createElement('span'); line.className = 'hline';
+      ws.forEach(function(w, i){ line.appendChild(w); if(i < ws.length - 1) line.appendChild(document.createTextNode(' ')); });
+      mask.appendChild(line); el.appendChild(mask);
+    });
+  }
+
+  function initReveals(){
+    heads.forEach(function(h){
+      h.removeAttribute('data-reveal');
+      if(!canAnimate()){ h.classList.add('is-in'); return; }
+      h.classList.add('hl');
+      splitHeading(h);
+    });
+    revealEls = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
+    if(!canAnimate()){
       revealEls.forEach(function(el){ el.classList.add('is-in'); });
-    } else {
-      revealIO = new IntersectionObserver(function(entries){
-        var order = 0;
-        entries.forEach(function(entry){
-          if(!entry.isIntersecting || entry.target.classList.contains('is-in')) return;
-          entry.target.style.transitionDelay = (order * 70) + 'ms';
-          entry.target.classList.add('is-in');
-          revealIO.unobserve(entry.target);
-          order++;
-        });
-      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.1 });
-      revealEls.forEach(function(el){ revealIO.observe(el); });
+      return;
     }
+    headIO = new IntersectionObserver(function(entries){
+      var order = 0;
+      entries.forEach(function(entry){
+        var h = entry.target;
+        if(!entry.isIntersecting || h.classList.contains('is-in')) return;
+        var lines = h.querySelectorAll('.hline'), base = order * 70;
+        for(var i = 0; i < lines.length; i++) lines[i].style.transitionDelay = (base + i * 110) + 'ms';
+        h.classList.add('is-in');
+        headIO.unobserve(h);
+        order++;
+      });
+    }, ioOpts);
+    heads.forEach(function(h){ headIO.observe(h); });
+
+    revealIO = new IntersectionObserver(function(entries){
+      var normal = [], later = [];
+      entries.forEach(function(entry){
+        var el = entry.target;
+        if(!entry.isIntersecting || el.classList.contains('is-in')) return;
+        (el.hasAttribute('data-reveal-last') ? later : normal).push(el);
+      });
+      normal.concat(later).forEach(function(el, i){
+        var extra = el.hasAttribute('data-reveal-last') ? 140 : 0;
+        el.style.setProperty('--d', (i * 70 + extra) + 'ms');
+        el.classList.add('is-in');
+        revealIO.unobserve(el);
+      });
+    }, ioOpts);
+    revealEls.forEach(function(el){ revealIO.observe(el); });
+
     if(reduceMq && reduceMq.addEventListener){
       reduceMq.addEventListener('change', function(e){
         /* reduced motion switched on mid-visit: show anything still waiting, no stagger */
         if(!e.matches) return;
-        revealEls.forEach(function(el){
+        Array.prototype.slice.call(document.querySelectorAll('[data-reveal], .hl')).forEach(function(el){
           if(el.classList.contains('is-in')) return;
-          el.style.transitionDelay = '';
+          el.style.setProperty('--d', '0ms');
+          var ls = el.querySelectorAll('.hline');
+          for(var i = 0; i < ls.length; i++) ls[i].style.transitionDelay = '0ms';
           el.classList.add('is-in');
           if(revealIO) revealIO.unobserve(el);
+          if(headIO) headIO.unobserve(el);
         });
       });
     }
+  }
+
+  /* headings are measured for line breaks once the web fonts have settled (so the masks match
+     the final line wrapping); until then they stay hidden by their [data-reveal] rule */
+  var revealsReady = false;
+  function startReveals(){ if(revealsReady) return; revealsReady = true; initReveals(); }
+  if(canAnimate() && document.fonts && document.fonts.ready && document.fonts.ready.then){
+    document.fonts.ready.then(startReveals, startReveals);
+    window.setTimeout(startReveals, 1800);       /* safety net if the font request hangs */
+  } else {
+    startReveals();
   }
 })();
 </script>
@@ -1335,7 +1434,7 @@ function start(THREE) {
    offsets are removed and every plate holds still. */
 (function(){
   'use strict';
-  var hosts = Array.prototype.slice.call(document.querySelectorAll('.hero, .lookbook, .menu, .book, .site-foot'));
+  var hosts = Array.prototype.slice.call(document.querySelectorAll('.hero, .lookbook, .menu, .book'));
   if(!hosts.length) return;
   var reduceMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   var ticking = false;
