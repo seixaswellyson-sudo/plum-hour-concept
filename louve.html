@@ -505,6 +505,56 @@ main{display:block}
 }
 .menu__more:hover{background:#fff;transform:translateY(-2px)}
 
+/* try-on */
+.tryon{background-color:var(--plum)}
+.tryon__layout{display:flex;flex-direction:column;gap:clamp(22px,6vw,36px);min-width:0}
+.tryon__side{order:1;min-width:0}
+.tryon__preview-col{order:2;min-width:0}
+.tryon__head{margin-bottom:clamp(20px,3vw,32px)}
+.tryon__head p.tryon__eyebrow{font:600 .9375rem/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--pink)}
+.tryon__looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
+.tryon__look{
+  display:flex;flex-direction:column;gap:10px;min-width:0;min-height:44px;padding:10px;
+  appearance:none;-webkit-appearance:none;
+  border:1px solid rgba(244,234,225,.18);border-radius:12px;background:transparent;
+  color:var(--cream);font:inherit;cursor:pointer;text-align:center;
+  transition:border-color .25s ease,box-shadow .25s ease,background-color .25s ease,transform .25s var(--ease-out);
+}
+.tryon__look:hover{border-color:rgba(244,234,225,.42)}
+.tryon__look:active{transform:scale(.98)}
+.tryon__look[aria-pressed="true"]{
+  border-color:var(--pink);background:rgba(255,90,168,.08);
+  box-shadow:0 0 0 1px rgba(255,90,168,.45),0 10px 34px -10px rgba(255,90,168,.55);
+}
+.tryon__thumb{display:block;aspect-ratio:1;overflow:hidden;border-radius:8px;background:var(--wine)}
+.tryon__thumb img{width:100%;height:100%;object-fit:cover}
+.tryon__look-label{font:500 1rem/1.35 var(--sans);color:var(--cream);overflow-wrap:break-word}
+.tryon__frame{
+  position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:18px;background:var(--wine);
+  box-shadow:inset 0 0 0 1px rgba(244,234,225,.1),0 24px 60px -24px rgba(0,0,0,.65);
+}
+.tryon__img{
+  width:100%;height:100%;object-fit:cover;opacity:1;transform:scale(1);
+  transition:opacity .5s var(--ease-soft),transform .5s var(--ease-soft);
+  will-change:transform,opacity;
+}
+.tryon__img.is-fading{opacity:0;transform:scale(1.03);transition-duration:.18s}
+.tryon__caption{
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding-top:14px;
+  transition:opacity .18s ease,transform .18s ease;
+}
+.tryon__caption.is-fading{opacity:0;transform:translateY(4px)}
+.tryon__caption-label{font:600 1rem/1.4 var(--sans);color:var(--cream)}
+.tryon__caption-text{font:400 1rem/1.5 var(--sans);color:var(--cream-70)}
+@media (min-width:900px){
+  .tryon__layout{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:start}
+  .tryon__side,.tryon__preview-col{order:0}
+  .tryon__looks{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.4vw,16px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .tryon__img,.tryon__caption,.tryon__look{transition:none}
+}
+
 /* book */
 .book{background-color:#0e0316;text-align:center}   /* the scene behind this section is --plate-book */
 .book .wrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:20px}
@@ -874,6 +924,47 @@ main{display:block}
     </div>
   </section>
 
+  <!-- try-on -->
+  <section class="band tryon" id="tryon" aria-labelledby="tryon-title">
+    <div class="wrap tryon__layout">
+      <div class="tryon__preview-col">
+        <figure>
+          <div class="tryon__frame">
+            <img class="tryon__img" id="tryon-img" src="hand-red-almond.webp" alt="Red almond: Glossy red, almond shape. Acrylic." width="720" height="900" decoding="async">
+          </div>
+          <figcaption class="tryon__caption" id="tryon-caption"><span class="tryon__caption-label">Red almond</span><span class="tryon__caption-text">Glossy red, almond shape. Acrylic.</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="tryon__side">
+        <div class="sec-head tryon__head">
+          <p class="tryon__eyebrow">Try a set</p>
+          <h2 id="tryon-title">Pick a look. See it on a <span class="script">real hand.</span></h2>
+          <p>Four sets from the chair. Tap one.</p>
+        </div>
+
+        <div class="tryon__looks" role="group" aria-label="Nail looks">
+          <button class="tryon__look" type="button" data-full="hand-red-almond.webp" data-label="Red almond" data-caption="Glossy red, almond shape. Acrylic." aria-pressed="true">
+            <span class="tryon__thumb"><img src="hand-red-almond.webp" alt="" width="480" height="480" decoding="async"></span>
+            <span class="tryon__look-label">Red almond</span>
+          </button>
+          <button class="tryon__look" type="button" data-full="hand-french-long.webp" data-label="Long French" data-caption="Square French tip. Gel-X extensions." aria-pressed="false">
+            <span class="tryon__thumb"><img src="hand-french-long.webp" alt="" width="480" height="480" loading="lazy" decoding="async"></span>
+            <span class="tryon__look-label">Long French</span>
+          </button>
+          <button class="tryon__look" type="button" data-full="hand-short-nude.webp" data-label="Short nude" data-caption="Short and rounded, milky nude. Manicure." aria-pressed="false">
+            <span class="tryon__thumb"><img src="hand-short-nude.webp" alt="" width="480" height="480" loading="lazy" decoding="async"></span>
+            <span class="tryon__look-label">Short nude</span>
+          </button>
+          <button class="tryon__look" type="button" data-full="hand-glitter-nude.webp" data-label="Glitter nude" data-caption="Nude almond with a glitter accent nail. Acrylic." aria-pressed="false">
+            <span class="tryon__thumb"><img src="hand-glitter-nude.webp" alt="" width="480" height="480" loading="lazy" decoding="async"></span>
+            <span class="tryon__look-label">Glitter nude</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- booking -->
   <section class="band book" id="book" aria-labelledby="book-title">
     <div class="wrap">
@@ -1107,6 +1198,78 @@ main{display:block}
     window.setTimeout(startReveals, 1800);       /* safety net if the font request hangs */
   } else {
     startReveals();
+  }
+
+  /* ---------- try-on: pick a look, see it on a real hand ---------- */
+  var tryon = document.getElementById('tryon');
+  if(tryon){
+    var lookBtns = Array.prototype.slice.call(tryon.querySelectorAll('.tryon__look'));
+    var previewImg = tryon.querySelector('.tryon__img');
+    var captionEl = tryon.querySelector('.tryon__caption');
+    var captionLabel = captionEl ? captionEl.querySelector('.tryon__caption-label') : null;
+    var captionText = captionEl ? captionEl.querySelector('.tryon__caption-text') : null;
+    if(lookBtns.length && previewImg){
+      var swapTimer = null;
+      var swapToken = 0;
+      function altFor(label, caption){ return caption ? label + ': ' + caption : label; }
+      function showLook(btn){
+        var src = btn.getAttribute('data-full');
+        var label = btn.getAttribute('data-label');
+        var caption = btn.getAttribute('data-caption') || '';
+        if(!src || !label) return;
+        lookBtns.forEach(function(b){
+          var on = b === btn;
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          var thumb = b.querySelector('.tryon__thumb img');
+          if(thumb){ if(on) thumb.removeAttribute('loading'); else thumb.setAttribute('loading', 'lazy'); }
+        });
+        function apply(){
+          previewImg.setAttribute('src', src);
+          previewImg.setAttribute('alt', altFor(label, caption));
+          if(captionLabel) captionLabel.textContent = label;
+          if(captionText) captionText.textContent = caption;
+        }
+        if(reduce || (reduceMq && reduceMq.matches)){
+          swapToken++;
+          if(swapTimer){ window.clearTimeout(swapTimer); swapTimer = null; }
+          previewImg.classList.remove('is-fading');
+          if(captionEl) captionEl.classList.remove('is-fading');
+          apply();
+          return;
+        }
+        swapToken++;
+        var token = swapToken;
+        previewImg.classList.add('is-fading');
+        if(captionEl) captionEl.classList.add('is-fading');
+        swapTimer = window.setTimeout(function(){
+          if(token !== swapToken) return;
+          apply();
+          void previewImg.offsetWidth;   /* commit the fading state, then settle back in */
+          previewImg.classList.remove('is-fading');
+          if(captionEl) captionEl.classList.remove('is-fading');
+          swapTimer = null;
+        }, 180);
+      }
+      lookBtns.forEach(function(btn){
+        btn.addEventListener('click', function(){ showLook(btn); });
+      });
+      function preloadLooks(){
+        if(!('Image' in window)) return;
+        lookBtns.forEach(function(btn){
+          var src = btn.getAttribute('data-full');
+          if(!src) return;
+          var im = new Image();
+          im.decoding = 'async';
+          im.src = src;
+        });
+      }
+      if(window.addEventListener){
+        if(document.readyState === 'complete') window.setTimeout(preloadLooks, 0);
+        else window.addEventListener('load', preloadLooks);
+      } else {
+        window.setTimeout(preloadLooks, 0);
+      }
+    }
   }
 })();
 </script>
