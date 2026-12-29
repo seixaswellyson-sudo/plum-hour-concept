@@ -530,6 +530,55 @@ main{display:block}
 }
 .book__alt a:hover{text-decoration-color:var(--cream)}
 
+/* ---------- midnight set: three full-bleed detail bands between the lookbook and the menu ----------
+   Normal flow only: the section is its heading plus three 55vh bands (46vh on phones), nothing
+   pinned, no reserved empty height. Each band clips its own photo and carries a bottom scrim and
+   caption. The script at the end of the page maps the band's position in the viewport to the
+   image settle (scale 1.14 -> 1, translateY 24px -> 0) and the caption fade (progress .35 -> .6);
+   without JS, and under reduced motion, every band simply shows its final state. The bands sit
+   on the page plum with no plate of their own, between the lookbook's bottom fade and the menu's
+   top fade. */
+.set{position:relative;background:var(--plum)}
+.set__head{
+  display:flex;flex-direction:column;gap:10px;
+  padding:clamp(44px,7.5vw,100px) max(var(--gutter), calc((100% - 1180px) / 2)) clamp(20px,2.6vw,36px);
+}
+.set__eyebrow{
+  font:500 .75rem/1.5 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--cream-70);
+}
+.set__line{
+  max-width:44ch;font-size:clamp(1.0625rem,1.5vw,1.25rem);line-height:1.5;color:var(--cream);
+}
+.set__bands{display:block}
+.set__band{
+  position:relative;height:55vh;border-top:2px solid rgba(255,255,255,.14);
+  overflow:hidden;background:var(--plum-2);
+}
+.set__fig{position:absolute;inset:0;overflow:hidden}
+.set__img{
+  width:100%;height:100%;object-fit:cover;object-position:center;
+  transform:translate3d(0,0,0) scale(1);will-change:transform;
+}
+.set__band:nth-child(2) .set__img{object-position:40% 35%}
+.set__band:nth-child(3) .set__img{object-position:center 65%}
+/* scrim from the bottom of the band so the caption always sits on darkness */
+.set__fig::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:linear-gradient(0deg, rgba(10,4,9,.72) 0%, rgba(10,4,9,.34) 24%, rgba(10,4,9,0) 52%);
+}
+.set__cap{
+  position:absolute;left:max(var(--gutter), calc((100% - 1180px) / 2));bottom:clamp(18px,3.4vh,32px);
+  z-index:2;pointer-events:none;
+  font:500 14px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--cream);
+  text-shadow:0 1px 14px rgba(8,1,7,.55);
+}
+@media (max-width:720px){
+  .set__band{height:46vh}
+  .set__head{padding-top:clamp(36px,7vw,96px)}
+  .set__line{font-size:1rem}
+  .set__cap{bottom:18px}
+}
+
 /* ---------- footer: the closing scene, no photo ----------
    Deep plum field, a large soft pink neon glow bleeding up from the bottom edge (brightest below
    the text block), a violet echo on the right, a radial vignette, a shade over the text zone so
@@ -696,6 +745,8 @@ main{display:block}
   .marquee__track{animation:none;will-change:auto}
   .js [data-reveal],.js .hline,.js .tile__frame{opacity:1 !important;transform:none !important;transition:none !important}
   .js .nav__ind{transition:none !important}
+  .set__img{transform:none !important;will-change:auto !important}
+  .set__cap{opacity:1 !important;transform:none !important}
   *,*::before,*::after{
     animation-duration:.01ms !important;animation-iteration-count:1 !important;
     transition-duration:.01ms !important;scroll-behavior:auto !important;
@@ -823,6 +874,35 @@ main{display:block}
       </ul>
       <p class="sr" id="filter-status" role="status" aria-live="polite"></p>
     </div>
+  </section>
+
+  <!-- midnight set: three full-bleed detail bands; images settle and captions fade in as each
+       band rises through the viewport (normal flow, no pinning; see the script at the end) -->
+  <section class="set" id="set" aria-labelledby="set-title">
+    <div class="set__head">
+      <p class="set__eyebrow" id="set-title">The Midnight Set</p>
+      <p class="set__line">Three details we shoot after the last client leaves.</p>
+    </div>
+    <ul class="set__bands">
+      <li class="set__band">
+        <figure class="set__fig">
+          <img class="set__img" src="https://seixaswellyson-sudo.github.io/plum-hour-concept/img03.webp" alt="Mirror-chrome silver nails catching the light" width="660" height="825" loading="lazy" decoding="async">
+          <figcaption class="set__cap">01 — Mirror chrome</figcaption>
+        </figure>
+      </li>
+      <li class="set__band">
+        <figure class="set__fig">
+          <img class="set__img" src="https://seixaswellyson-sudo.github.io/plum-hour-concept/img06.webp" alt="Deep cherry gloss nails catching a low light" width="720" height="480" loading="lazy" decoding="async">
+          <figcaption class="set__cap">02 — Black cherry gloss</figcaption>
+        </figure>
+      </li>
+      <li class="set__band">
+        <figure class="set__fig">
+          <img class="set__img" src="https://seixaswellyson-sudo.github.io/plum-hour-concept/img05.webp" alt="Milky pink swirl nails in close detail" width="660" height="825" loading="lazy" decoding="async">
+          <figcaption class="set__cap">03 — Milk glaze</figcaption>
+        </figure>
+      </li>
+    </ul>
   </section>
 
   <!-- menu -->
@@ -1790,6 +1870,77 @@ function start(THREE) {
 })();
 </script>
 <script>
+/* midnight set: as each band rises through the viewport its photo settles (scale 1.14 -> 1,
+   translateY 24px -> 0) and its caption fades in (progress .35 -> .6). Progress comes from the
+   band's own getBoundingClientRect().top against window.innerHeight (0 at the viewport bottom,
+   1 when the band's top reaches the top). A single rAF loop runs only while the section is near
+   the viewport; scroll and resize recompute at once, and the first paint runs on load so any
+   band already on screen shows its correct state immediately. Reduced motion: every band is
+   rendered at its final state and nothing runs. */
+(function(){
+  'use strict';
+  var set = document.getElementById('set');
+  if(!set) return;
+  var bands = Array.prototype.slice.call(set.querySelectorAll('.set__band'));
+  if(!bands.length) return;
+  var reduceMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var items = bands.map(function(b){
+    return { img: b.querySelector('.set__img'), cap: b.querySelector('.set__cap') };
+  });
+  var raf = null, running = false;
+  function clamp01(v){ return v < 0 ? 0 : (v > 1 ? 1 : v); }
+  function isReduced(){ return !!(reduceMq && reduceMq.matches); }
+  function finalState(){
+    items.forEach(function(it){
+      if(it.img) it.img.style.transform = '';
+      if(it.cap){ it.cap.style.opacity = ''; it.cap.style.transform = ''; }
+    });
+  }
+  function paint(){
+    var vh = window.innerHeight || 800;
+    for(var i = 0; i < bands.length; i++){
+      var it = items[i];
+      if(!it.img || !it.cap) continue;
+      var p = clamp01(1 - bands[i].getBoundingClientRect().top / vh);
+      var c = clamp01((p - 0.35) / 0.25);
+      it.img.style.transform = 'translate3d(0,' + (24 * (1 - p)).toFixed(2) + 'px,0) scale(' + (1.14 - 0.14 * p).toFixed(4) + ')';
+      it.cap.style.opacity = c.toFixed(3);
+      it.cap.style.transform = 'translate3d(0,' + (14 * (1 - c)).toFixed(2) + 'px,0)';
+    }
+  }
+  function near(){
+    var r = set.getBoundingClientRect(), vh = window.innerHeight || 800;
+    return r.bottom > -120 && r.top < vh + 120;
+  }
+  function stop(){
+    running = false;
+    if(raf !== null){ window.cancelAnimationFrame(raf); raf = null; }
+  }
+  function loop(){
+    if(!running) return;
+    paint();
+    if(!near()){ running = false; raf = null; return; }
+    raf = window.requestAnimationFrame(loop);
+  }
+  function start(){
+    if(running || isReduced()) return;
+    if(!near()) return;
+    running = true;
+    raf = window.requestAnimationFrame(loop);
+  }
+  function sync(){
+    if(isReduced()){ stop(); finalState(); return; }
+    paint();
+    if(near()) start(); else stop();
+  }
+  window.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', sync, { passive: true });
+  window.addEventListener('load', sync);
+  if(reduceMq && reduceMq.addEventListener) reduceMq.addEventListener('change', sync);
+  if(isReduced()) finalState(); else { paint(); start(); }
+})();
+</script>
+<script>
 /* night plates: scroll parallax. Each section's plate shifts vertically as the section crosses
    the viewport (the --plate-y custom property feeds background-position on the section's
    ::before), so every scene slides at its own depth behind the text. Reduced motion: the
@@ -1822,4 +1973,3 @@ function start(THREE) {
 </script>
 </body>
 </html>
-
