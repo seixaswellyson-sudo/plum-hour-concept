@@ -110,6 +110,8 @@
     'uniform float u_rise;',
     'uniform float u_off;',
     'uniform float u_hasTex;',
+    'uniform float u_ta;',
+    'uniform float u_sa;',
     'uniform sampler2D u_tex;',
     'uniform vec3 u_deep;',
     'uniform vec3 u_mid;',
@@ -128,6 +130,12 @@
     '  c/=4.0;c=1.17-pow(c,1.4);',
     '  return pow(abs(c),8.0);',
     '}',
+    /* the door photo keeps its own proportions on every screen: instead of stretching it to
+       fill a phone, we crop it (cover). tx/ty map a screen coordinate into the texture. */
+    'float kx(){return u_sa < u_ta ? u_sa/u_ta : 1.0;}',
+    'float ky(){return u_sa < u_ta ? 1.0 : u_ta/u_sa;}',
+    'float tx(float sx){return 0.5+(sx-0.5)*kx();}',
+    'float ty(float sy){return 0.5+(sy-0.5)*ky();}',
     'void main(){',
     '  vec2 uv=gl_FragCoord.xy/u_res;',
     '  float t=u_t;',
@@ -161,8 +169,8 @@
     '  float mL=smoothstep(xl+aa,xl-aa,uv.x);',
     '  float mR=smoothstep(xr-aa,xr+aa,uv.x);',
     '  float water=clamp(mL+mR,0.0,1.0);',
-    '  vec2 tuvL=vec2(min(uv.x+off,0.5),uv.y);',
-    '  vec2 tuvR=vec2(max(uv.x-off,0.5),uv.y);',
+    '  vec2 tuvL=vec2(min(tx(uv.x+off),0.5),ty(uv.y));',
+    '  vec2 tuvR=vec2(max(tx(uv.x-off),0.5),ty(uv.y));',
     '  vec3 dL=texture2D(u_tex,clamp(tuvL,vec2(0.001),vec2(0.999))).rgb;',
     '  vec3 dR=texture2D(u_tex,clamp(tuvR,vec2(0.001),vec2(0.999))).rgb;',
     '  vec3 door=mix(dR,dL,step(uv.x,0.5));',
@@ -179,7 +187,10 @@
   /* ---------------------------------------------------------------- canvas */
   var wrap, canvas, gl, prog, uni = {}, mark, big, script, logo = null;
   var tex = null, texReadyAt = 0;
-  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  /* phones get a smaller drawing buffer: the caustic shader is heavy and a mid-range GPU
+     stutters at 3x. The door photo is soft anyway, so 1.6x reads the same. */
+  var dpr = Math.min(window.devicePixelRatio || 1,
+                     (Math.min(window.innerWidth, window.innerHeight) < 700 && window.innerHeight > window.innerWidth) ? 1.6 : 2);
   var fallback = false;
 
   function build() {
@@ -249,8 +260,9 @@
         var loc = gl.getAttribLocation(prog, 'p');
         gl.enableVertexAttribArray(loc);
         gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-        ['u_res', 'u_t', 'u_open', 'u_alpha', 'u_rise', 'u_off', 'u_hasTex', 'u_deep', 'u_mid', 'u_light', 'u_accent']
+        ['u_res', 'u_t', 'u_open', 'u_alpha', 'u_rise', 'u_off', 'u_hasTex', 'u_ta', 'u_sa', 'u_deep', 'u_mid', 'u_light', 'u_accent']
           .forEach(function (n) { uni[n] = gl.getUniformLocation(prog, n); });
+        gl.uniform1f(uni.u_ta, 16 / 9);
         gl.uniform3fv(uni.u_deep, U.deep);
         gl.uniform3fv(uni.u_mid, U.mid);
         gl.uniform3fv(uni.u_light, U.light);
@@ -263,18 +275,7 @@
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
         gl.uniform1i(uni.u_tex, 0);
-        var img = new Image();
-        img.onload = function () {
-          try {
-            gl.bindTexture(gl.TEXTURE_2D, tex);
-            gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-            var frozen = (seekMs >= 0 && !isNaN(seekMs));
-            texReadyAt = frozen ? performance.now() - 1000 : performance.now();
-            if (frozen && lastT !== null && !done) frame(lastT);   /* QA frame: repaint with the door */
-          } catch (e) {}
-        };
-        img.src = 'door-plum.jpg';
+        loadTex();
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
         gl.clearColor(0, 0, 0, 0);
@@ -284,16 +285,51 @@
 
     size();
     window.addEventListener('resize', size, { passive: true });
+    window.addEventListener('orientationchange', size, { passive: true });
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', size, { passive: true });
+  }
+
+  /* a portrait door photo for phones, the wide one for everything else, so the door is never
+     stretched into a phone-shaped frame */
+  var texKind = null;
+  function wantPortrait() {
+    var r = wrap.getBoundingClientRect();
+    var w = r.width || window.innerWidth, h = r.height || window.innerHeight;
+    return (w / h) < 1.05;
+  }
+  function loadTex() {
+    if (!gl || !tex) return;
+    var portrait = wantPortrait();
+    if (texKind === portrait) return;
+    texKind = portrait;
+    var img = new Image();
+    img.onload = function () {
+      try {
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        if (uni.u_ta) gl.uniform1f(uni.u_ta, img.width / img.height);
+        var frozen = (seekMs >= 0 && !isNaN(seekMs));
+        texReadyAt = frozen ? performance.now() - 1000 : performance.now();
+        if (lastT !== null && !done) frame(lastT);   /* repaint with the door (QA frames too) */
+      } catch (e) {}
+    };
+    img.src = portrait ? 'door-plum-portrait.jpg' : 'door-plum.jpg';
   }
 
   function size() {
     if (!canvas) return;
-    var w = window.innerWidth, h = window.innerHeight;
+    /* measure the overlay itself: on iOS Safari innerHeight still counts the toolbars */
+    var box = wrap ? wrap.getBoundingClientRect() : null;
+    var w = (box && box.width) || window.innerWidth;
+    var h = (box && box.height) || window.innerHeight;
     canvas.width = Math.max(1, Math.round(w * dpr));
     canvas.height = Math.max(1, Math.round(h * dpr));
     if (gl) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(uni.u_res, canvas.width, canvas.height);
+      gl.uniform1f(uni.u_sa, w / h);
+      loadTex();
       /* resizing clears the drawing buffer: repaint the frame that was on screen */
       if (lastT !== null && !done) frame(lastT);
     }
