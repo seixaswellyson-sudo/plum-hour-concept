@@ -269,7 +269,9 @@
             gl.bindTexture(gl.TEXTURE_2D, tex);
             gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
             gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-            texReadyAt = performance.now();
+            var frozen = (seekMs >= 0 && !isNaN(seekMs));
+            texReadyAt = frozen ? performance.now() - 1000 : performance.now();
+            if (frozen && lastT !== null && !done) frame(lastT);   /* QA frame: repaint with the door */
           } catch (e) {}
         };
         img.src = 'door-plum.jpg';
