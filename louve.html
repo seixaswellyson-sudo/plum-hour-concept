@@ -1,0 +1,1825 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Louve Beauty — Nail studio in Dunwoody, Atlanta</title>
+<meta name="description" content="Louve Beauty is a nail studio at 2337 Dunwoody Xing, Atlanta GA. Acrylic, Gel-X, manicure and pedicure, by appointment. Lookbook, price menu and booking.">
+<meta name="theme-color" content="#170410">
+<meta property="og:title" content="Louve Beauty — Nail studio, Atlanta">
+<meta property="og:description" content="Acrylic, Gel-X and manicure sets in Dunwoody, Atlanta. Lookbook, price menu and booking.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=Yellowtail&display=swap">
+<script>document.documentElement.className += ' js';</script>
+<style>
+/* ---------- tokens ---------- */
+:root{
+  --plum:#170410;
+  --plum-2:#220817;
+  --wine:#4a0f2c;
+  --cream:#F4EAE1;
+  --cream-70:rgba(244,234,225,.72);
+  --cream-mute:rgba(244,234,225,.6);
+  --pink:#ff5aa8;
+  --line:rgba(244,234,225,.2);
+  --line-strong:rgba(244,234,225,.62);
+  --serif-script:"Yellowtail","Brush Script MT","Segoe Script",cursive;
+  --display:"Anton","Haettenschweiler","Arial Narrow",Impact,sans-serif;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --wm:clamp(56px,13vw,250px);
+  --script:calc(var(--wm) * .5);
+  /* sphere box (the stage): capped at 30vw / 300px; the 32.5vh term only kicks in on short
+     screens so the lower composition (sphere top at 54% + tagline) still fits one viewport. */
+  --card-w:min(30vw,300px,32.5vh);
+  --card-h:calc(var(--card-w) * 4 / 3);
+  --gutter:clamp(18px,4vw,56px);
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-soft:cubic-bezier(.65,0,.35,1);   /* slow-fast-slow: for the scroll reveals below the hero */
+  /* orbit ring geometry: the script sets --ring-y (the ring centre's distance from the hero top)
+     so the whole swept envelope of the cards sits just under the script line. */
+  --ring-y:58%;
+  --stage-drop:8px;                 /* desktop: stage centre sits this far below the ring centre */
+  --ring-gap:12px;                  /* clear space kept between the script line and the top card */
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--plum);-webkit-text-size-adjust:100%}
+html:focus-within{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--plum);
+  color:var(--cream);
+  font:400 1rem/1.6 var(--sans);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+img{display:block;max-width:100%}
+
+/* ---------- night plates: a neon wet-floor night scene behind every section ----------
+   Every big section carries its own full-bleed photo plate behind its content, so the page keeps
+   one look (magenta neon spilled on a wet night street) while every section shows a DIFFERENT
+   scene - never the same image twice:
+
+     --plate-hero           hero on screens wider than 720px  (door, mist, neon tubes)
+     --plate-hero-portrait  hero on screens 720px and under   (portrait crop of the same door)
+     --plate-lookbook       lookbook  (brick wall + vertical neon tube)
+     --plate-menu           services / price menu  (wet asphalt with reflections)
+     --plate-book           booking  (salon interior, chair and shelf)
+     (the footer carries no photo at all: deep plum, a soft neon glow and grain - see .site-foot)
+
+   The plates are loaded straight from their hosted URLs (declared in :root just below); nothing
+   is bundled with the page. To move a scene to a new file later, change its url() - one line.
+
+   Layer order inside each section (each section is its own stacking context):
+     1. section base colour, a near-black plum (shows while a plate loads);
+     2. ::before (z -2): the plate layer, cover-fit and slightly overscanned, drifting slowly on
+        a 34-50s alternate loop (background-position y also carries --plate-y, the scroll offset
+        written by the small script at the end of the page). The legibility gradients (plum-black
+        vertical + soft radial) ride on top of the photo in this same layer, so cream type and
+        the photo cards always sit on darkness, whatever the plate shows;
+     3. ::after  (z -1): the seam blend - a backdrop-blurred band plus an opaque fade to the page
+        colour (var(--plum)) over the outer 140px at the top and bottom edge of the section, so
+        each scene melts into the next with no visible line (the hero skips its top edge);
+     4. content: the wordmark (z 5), tagline (6), top bar (9) and orbit (2 / 3) all paint above
+        both pseudo-elements, so the art never covers a letter.
+   Reduced motion: no drift and no parallax; each plate holds still under its overlay. */
+:root{
+  /* the live plates (hosted; replace a URL to swap a scene) */
+  --plate-hero:url("https://seixaswellyson-sudo.github.io/plum-hour-concept/bg-neon-hero-landscape.webp");
+  --plate-hero-portrait:url("https://seixaswellyson-sudo.github.io/plum-hour-concept/bg-neon-hero-portrait.webp");
+  --plate-lookbook:url("https://seixaswellyson-sudo.github.io/plum-hour-concept/bg-neon-wall.webp");
+  --plate-menu:url("https://seixaswellyson-sudo.github.io/plum-hour-concept/bg-neon-asphalt.webp");
+  --plate-book:url("https://seixaswellyson-sudo.github.io/plum-hour-concept/bg-neon-salon.webp");
+}
+
+/* every plate host is a stacking context with a near-black plum fallback behind its plate */
+.hero,.lookbook,.menu,.book,.site-foot{
+  position:relative;isolation:isolate;overflow:hidden;
+  background-color:#0b0208;
+}
+
+/* the plate layer: cover-fit, overscanned so the drift never shows an edge. The legibility
+   gradients sit on top of the photo inside this same layer, so ::after stays free for the seam
+   blend. */
+.hero::before,.lookbook::before,.menu::before,.book::before{
+  content:"";position:absolute;inset:-6% -3%;z-index:-2;pointer-events:none;
+  background-image:
+    linear-gradient(180deg, rgba(9,2,9,.78) 0%, rgba(9,2,9,.5) 34%, rgba(9,2,9,.6) 72%, rgba(9,2,9,.86) 100%),
+    radial-gradient(120% 90% at 50% 42%, rgba(8,2,8,.16) 0%, rgba(8,2,8,.6) 100%),
+    var(--plate,linear-gradient(180deg,#1c0616,#0b0208));
+  background-repeat:no-repeat;
+  background-size:100% 100%,100% 100%,cover;
+  background-position:0 0,0 0,50% calc(50% + var(--plate-y,0px));
+  transform:scale(1.05);
+  animation:plateDriftA 46s ease-in-out infinite alternate;
+  will-change:transform;
+}
+/* one scene per section: each host points at its own property and drifts on its own timing */
+.hero::before{--plate:var(--plate-hero);animation-name:plateDriftA;animation-duration:46s}
+/* 720px and under: the hero swaps to its portrait plate (same scene, tall crop) */
+@media (max-width:720px){
+  .hero::before{--plate:var(--plate-hero-portrait)}
+}
+.lookbook::before{--plate:var(--plate-lookbook);animation-name:plateDriftB;animation-duration:38s;animation-delay:-9s}
+.menu::before{--plate:var(--plate-menu);animation-name:plateDriftC;animation-duration:42s;animation-delay:-17s}
+.book::before{--plate:var(--plate-book);animation-name:plateDriftA;animation-duration:50s;animation-delay:-23s;animation-direction:alternate-reverse}
+@keyframes plateDriftA{
+  0%{transform:translate3d(-2.4%,-1.4%,0) scale(1.06)}
+  100%{transform:translate3d(2.6%,1.6%,0) scale(1.12)}
+}
+@keyframes plateDriftB{
+  0%{transform:translate3d(2.4%,1.8%,0) scale(1.12)}
+  100%{transform:translate3d(-2.6%,-1.2%,0) scale(1.06)}
+}
+@keyframes plateDriftC{
+  0%{transform:translate3d(-1.6%,2%,0) scale(1.1)}
+  100%{transform:translate3d(2%,-1.8%,0) scale(1.06)}
+}
+
+/* seam blend: every scene ends and begins in the same page colour. ::after is a clean opaque
+   gradient in var(--plum) over the outer 140px of the top and bottom edge (no blur, no mask,
+   nothing that can smear the photo): the plate simply dissolves into solid plum, and the next
+   section starts from that same solid plum, so no straight cut or line shows. The hero skips
+   its top edge because the page starts there; the footer has no photo but uses the same blend
+   at its top edge, so the booking scene melts into it. */
+.hero::after,.lookbook::after,.menu::after,.book::after,.site-foot::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  --fade-t:140px;--fade-b:140px;
+  background:
+    linear-gradient(180deg, var(--plum) 0%, rgba(23,4,16,0) var(--fade-t)),
+    linear-gradient(0deg, var(--plum) 0%, rgba(23,4,16,0) var(--fade-b));
+}
+.hero::after{--fade-t:0px;--fade-b:140px}        /* no seam above the hero: the page starts there */
+.site-foot::after{--fade-t:140px;--fade-b:0px}   /* footer: only the incoming seam at its top */
+h1,h2,h3,p,figure,ul{margin:0}
+ul{padding:0;list-style:none}
+a{color:inherit}
+::selection{background:var(--cream);color:var(--plum)}
+
+:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+
+.skip{
+  position:fixed;left:16px;top:-80px;z-index:50;
+  display:inline-flex;align-items:center;min-height:44px;padding:0 18px;
+  background:var(--cream);color:var(--plum);font:600 .875rem/1 var(--sans);
+  border-radius:999px;text-decoration:none;transition:top .2s ease;
+}
+.skip:focus{top:12px}
+
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------- shared type ---------- */
+.script{
+  font-family:var(--serif-script);font-weight:400;font-size:clamp(1.9rem,4.4vw,3.4rem);
+  line-height:1;color:var(--cream);transform:rotate(-4deg);transform-origin:left center;display:inline-block;
+}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative;
+  min-height:100vh;
+  min-height:100svh;
+  display:flex;flex-direction:column;
+  padding:clamp(12px,2.2vh,26px) var(--gutter) clamp(14px,2.4vh,28px);
+  overflow:hidden;
+  isolation:isolate;
+  background-color:#12040e;          /* the scene behind the hero is --plate-hero */
+}
+
+.hero__top{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px 20px;flex-wrap:wrap;
+  position:relative;z-index:9;
+}
+
+/* dot mark */
+.mark{
+  display:inline-flex;align-items:center;min-height:44px;padding:0 6px;margin-left:-6px;
+  text-decoration:none;border-radius:8px;
+}
+.mark__dots{display:inline-flex;align-items:center;gap:6px}
+.mark__dots i{
+  width:11px;height:11px;border-radius:50%;box-sizing:border-box;
+  background:transparent;border:1.5px solid var(--cream);opacity:.55;
+  transition:background-color .32s ease,border-color .32s ease,opacity .32s ease,transform .32s var(--ease-out);
+}
+.mark__dots i.is-on{background:var(--cream);opacity:1;transform:scale(1.14)}
+.mark:hover .mark__dots i{border-color:#fff}
+.mark:hover .mark__dots i.is-on{background:#fff}
+
+/* pill links: Home / Lookbook / Contact, 44px tall. Without JS these are three static pills
+   with the active one filled. With JS a single cream indicator pill sits underneath them and
+   slides + morphs (position and width together) to the active link with a springy overshoot,
+   driven by scroll position and clicks (see the nav script at the end of the page). */
+.nav{position:relative;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{
+  position:relative;z-index:1;
+  display:inline-flex;align-items:center;justify-content:center;
+  height:44px;padding:0 18px;
+  border:1px solid var(--line-strong);border-radius:999px;background:transparent;
+  font:500 .75rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;
+  color:var(--cream);text-decoration:none;white-space:nowrap;
+  transition:background-color .25s ease,color .25s ease,border-color .25s ease,transform .25s var(--ease-out);
+}
+.pill:hover{background:var(--cream);color:var(--plum);border-color:var(--cream)}
+.pill:active{transform:scale(.97)}
+.pill.is-active{background:var(--cream);color:var(--plum);border-color:var(--cream)}
+.pill.is-active:hover{background:var(--cream);color:var(--plum)}
+.nav__ind{
+  display:none;position:absolute;left:0;top:0;z-index:0;pointer-events:none;
+  width:0;height:0;border-radius:999px;
+  background:var(--cream);border:1px solid var(--cream);
+  opacity:0;will-change:transform,width,height;
+}
+.js .nav__ind{display:block}
+.js .nav__ind.is-ready{
+  opacity:1;
+  transition:transform .62s cubic-bezier(.3,1.42,.42,1),width .62s cubic-bezier(.3,1.42,.42,1),height .62s cubic-bezier(.3,1.42,.42,1),opacity .18s ease;
+}
+.js .pill{background:transparent}
+.js .pill.is-active{background:transparent;color:var(--plum);border-color:transparent}
+.js .pill.is-active:hover{background:transparent;color:var(--plum);border-color:transparent}
+
+/* lockup */
+.hero__main{
+  position:static;flex:1 1 auto;   /* static so .stage is placed against .hero; wordmark sits at the top, tagline at the bottom */
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  padding-block:clamp(8px,1.8vh,26px);
+  min-height:0;
+}
+
+.wordmark{
+  position:relative;z-index:5;flex:none;   /* above both orbit layers (2 and 3): no card can paint over a letter */
+  display:flex;align-items:baseline;white-space:nowrap;
+  font-weight:400;
+  user-select:none;-webkit-user-select:none;
+}
+.wordmark__plum{
+  font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:.02em;
+  font-size:var(--wm);line-height:.84;letter-spacing:-.012em;
+  color:var(--cream);
+}
+.wordmark__script{
+  font-family:var(--serif-script);font-weight:400;
+  font-size:var(--script);line-height:1;
+  color:var(--cream);
+  display:inline-block;
+  transform-origin:left 60%;
+  transform:translateY(.3em) rotate(-4deg);
+  margin-left:-.2em;
+  padding-right:.1em; /* keeps the last flourish inside the layout box */
+}
+
+/* three.js stage: the sphere's box, hung off the orbit ring's centre (--ring-y) so the sphere and
+   the cards always travel together: stage centre = ring centre + --stage-drop. */
+.stage{
+  position:absolute;left:50%;z-index:2;
+  top:calc(var(--ring-y) + var(--stage-drop) - var(--card-h) / 2);
+  width:var(--card-w);height:var(--card-h);
+  margin-left:calc(var(--card-w) / -2);
+  will-change:transform;
+}
+/* floats up and down 12px on a 6 second loop (3s each way, sine ease) */
+:root.js .stage{animation:heroFloat 3s cubic-bezier(.37,0,.63,1) infinite alternate}
+@keyframes heroFloat{from{transform:translate3d(0,-12px,0)}to{transform:translate3d(0,12px,0)}}
+.stage canvas{
+  position:absolute;inset:0;display:block;width:100%;height:100%;
+  pointer-events:none; /* the page keeps scrolling and selecting straight through the scene */
+}
+/* CSS stand-in shown until WebGL is live, or when the CDN / WebGL is unavailable */
+.stage__fallback{
+  position:absolute;inset:25% 18% 27%;border-radius:50%;
+  background:radial-gradient(circle at 32% 26%, #fff3e6 0%, #ffc2e0 9%, #ff5fa8 22%, #a12a70 44%, #4a1033 68%, #1c0616 100%);
+  box-shadow:
+    inset -22px -30px 46px rgba(8,1,6,.72),
+    inset 10px 8px 22px rgba(255,214,232,.25),
+    0 36px 70px -18px rgba(120,24,74,.5);
+  opacity:0;transition:opacity .5s ease;pointer-events:none;
+}
+.stage__fallback::after{ /* contact shadow */
+  content:"";position:absolute;left:6%;right:6%;bottom:-9%;height:10%;border-radius:50%;
+  background:radial-gradient(closest-side, rgba(8,1,6,.78), rgba(8,1,6,0) 100%);
+  filter:blur(2px);
+}
+.stage:not(.is-live) .stage__fallback{opacity:1}
+
+/* 21st.dev-style orbit cards: six photo cards circling the centre stage in 3D.
+   Two identical layers share the ring's coordinate frame: the back .orbit sits before .hero__main
+   (z-index 2, so it paints under the stage) and the front .orbit--front sits after it (z-index 3,
+   so it paints over the stage but still under the wordmark at z-index 5, the tagline at 6 and the
+   top bar at 9 - no card can ever paint over a letter). Each frame the script moves a card into
+   the front layer while it is on the near half of the ring and back into the rear layer while it
+   is on the far half. Every card is billboarded: each frame the script also applies the inverse
+   of the world's rotation to the card, so it always faces the camera.
+   Ring origin: --ring-y (set by the script; 58% fallback) on the hero's vertical midline, and
+   the perspective origin is pinned to the same point, so the ring's projected envelope is stable.
+   The script fits the radius so that envelope stays below the script line and inside the sides. */
+.orbit{
+  position:absolute;inset:0;z-index:2;
+  perspective:1800px;perspective-origin:50% var(--ring-y);
+  pointer-events:none;
+  -webkit-user-select:none;user-select:none;
+}
+.orbit--front{z-index:3}
+.orbit-world{
+  position:absolute;left:50%;top:var(--ring-y);width:0;height:0;
+  transform-style:preserve-3d;
+  transform:rotateX(12deg) rotateZ(-2deg);
+  will-change:transform;
+}
+.orbit-card{
+  position:absolute;width:140px;height:186px;margin:-93px 0 0 -70px;
+  border-radius:14px;overflow:hidden;
+  transform-style:preserve-3d;
+  box-shadow:0 18px 40px -20px rgba(0,0,0,.7);
+  opacity:.35;                       /* far side of the ring; the script adds .is-near each frame */
+  transition:opacity .4s ease;
+  background:var(--plum-2);
+}
+.orbit-card.is-near{opacity:.95}   /* near side of the ring, in front of the sphere */
+.orbit-card img{width:100%;height:100%;object-fit:cover}
+
+/* marquee strip, between the hero and the lookbook: pink uppercase on a dark plum band, scrolling
+   right to left every 18s. The band fades to the page colour (var(--plum)) at its top and bottom
+   edge, so it melts into the hero above and the lookbook below without a hard line or border. */
+.marquee{
+  position:relative;z-index:1;
+  overflow:hidden;
+  background:linear-gradient(180deg, var(--plum) 0%, #0a0207 30%, #0a0207 70%, var(--plum) 100%);
+  color:var(--pink);
+  -webkit-user-select:none;user-select:none;
+}
+.marquee__track{
+  display:flex;width:max-content;
+  animation:marquee 18s linear infinite;
+  will-change:transform;
+}
+.marquee__group{display:flex;flex:none;align-items:center}
+.marquee__item{
+  flex:none;white-space:nowrap;
+  padding:clamp(14px,1.7vw,24px) 0 clamp(12px,1.5vw,20px) .34em;
+  font-family:var(--display);font-weight:400;
+  font-size:clamp(2.4rem,6.2vw,8rem);line-height:.95;letter-spacing:.035em;text-transform:uppercase;
+}
+.marquee__item i{font-style:normal;opacity:.78}
+@keyframes marquee{
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(-50%,0,0)}
+}
+
+/* tagline */
+.tagline{
+  position:relative;z-index:6;
+  margin-top:auto;padding-top:clamp(12px,1.8vh,20px);
+  max-width:min(100%,36rem);
+  text-align:center;
+  font:500 clamp(.6875rem,1.05vw,.8125rem)/1.6 var(--sans);
+  letter-spacing:.18em;text-transform:uppercase;
+  color:var(--cream-70);
+  text-wrap:balance;
+}
+.tagline::before{
+  content:"";display:block;width:34px;height:1px;margin:0 auto 12px;background:var(--line-strong);
+}
+
+/* ---------- below the hero ---------- */
+main{display:block}
+.band{padding:clamp(72px,11vw,140px) var(--gutter)}
+.wrap{width:min(100%,1180px);margin-inline:auto}
+
+/* scroll reveals, everything below the hero. Hidden only when JS is on (and motion is
+   allowed); shown once when the block scrolls into view, with slow-fast-slow easing:
+     - body copy, list rows and pills: fade up 24px (0.8s), 70ms stagger set by the script;
+     - gallery images: the tile fades while its frame settles from 1.06 to 1 over 900ms;
+     - buttons / CTAs (.chips, .menu__foot): the same fade-up, always queued after the copy;
+     - headings have their own line masks (below): each line rises out of its own mask. */
+.js [data-reveal]{
+  opacity:0;transform:translateY(24px);
+  transition:opacity .8s var(--ease-soft),transform .8s var(--ease-soft);
+  transition-delay:var(--d,0ms);
+}
+.js [data-reveal].is-in{opacity:1;transform:none}
+/* gallery tiles: the tile only fades; the image inside settles from 1.06 scale to 1 */
+.js .tile[data-reveal]{transform:none;transition:opacity .8s var(--ease-soft) var(--d,0ms)}
+.js .tile[data-reveal] .tile__frame{transform:scale(1.06);transition:transform .9s var(--ease-soft) var(--d,0ms)}
+.js .tile[data-reveal].is-in .tile__frame{transform:scale(1)}
+/* headings (JS wraps every line in .hmask > .hline): each line rises out of its own mask */
+.js .hl .hmask{display:block;overflow:hidden;padding:.1em 0 .16em;margin:-.1em 0 -.16em}
+.js .hl .hline{
+  display:block;transform:translateY(135%);
+  transition:transform 1.05s var(--ease-soft);transition-delay:var(--d,0ms);
+  will-change:transform;
+}
+.js .hl.is-in .hline{transform:none}
+
+.sec-head{display:flex;flex-direction:column;gap:14px;margin-bottom:clamp(28px,4.4vw,52px)}
+.sec-head h2{
+  font-family:var(--display);font-weight:400;
+  font-size:clamp(2.4rem,6.2vw,5rem);line-height:.9;letter-spacing:.005em;text-transform:uppercase;
+  color:var(--cream);
+}
+.sec-head h2 .script{
+  font-size:clamp(1.9rem,4.2vw,3.3rem);margin-left:.12em;transform:translateY(.02em) rotate(-4deg);
+  text-transform:none;letter-spacing:0;
+}
+.sec-head p{max-width:52ch;color:var(--cream-70);font-size:1.0625rem;line-height:1.65}
+.sec-head--row{flex-direction:row;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:22px 40px}
+.sec-head--row p{flex:1 1 300px;max-width:46ch}
+
+/* lookbook */
+.lookbook{background-color:#0c0414}   /* the scene behind this section is --plate-lookbook (see the night plates block) */
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:44px;min-width:44px;padding:0 20px;
+  border:1px solid var(--line);border-radius:999px;background:transparent;
+  color:var(--cream-70);
+  font:500 .8125rem/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;
+  cursor:pointer;
+  transition:background-color .25s ease,color .25s ease,border-color .25s ease;
+}
+.chip:hover{border-color:var(--line-strong);color:var(--cream)}
+.chip[aria-pressed="true"]{background:var(--cream);border-color:var(--cream);color:var(--plum)}
+.chip sup{display:inline-block;font-size:.62em;letter-spacing:.04em;opacity:.72;transform:translateY(-.1em)}
+
+.grid{
+  margin-top:clamp(26px,3.6vw,44px);
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  column-gap:clamp(12px,1.6vw,24px);row-gap:clamp(22px,3vw,42px);
+  align-items:start;
+}
+.tile{position:relative;min-width:0}
+/* every middle tile drops a step: three hanging columns of looks */
+.tile:nth-child(3n+2){margin-top:clamp(20px,3.4vw,50px)}
+.tile[hidden]{display:none}
+.tile__frame{
+  position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:20px;background:var(--plum-2);
+  box-shadow:inset 0 0 0 1px rgba(244,234,225,.08);
+}
+.tile__frame img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s var(--ease-out)}
+.tile__frame img[data-name="plum"]{object-position:40% 50%}
+.tile__frame img[data-name="chrome"]{object-position:50% 36%}
+.tile__frame img[data-name="milk"]{object-position:50% 36%}
+@media (hover:hover){
+  .tile:hover .tile__frame img{transform:scale(1.045)}
+}
+.tile figcaption{
+  display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;
+  padding:14px 4px 0;
+}
+.tile__name{font:500 1rem/1.3 var(--sans);color:var(--cream)}
+.tile__cat{font:500 .6875rem/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--cream-mute);white-space:nowrap}
+
+/* menu */
+.menu{background-color:#14040e}   /* the scene behind this section is --plate-menu */
+.menu__cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(28px,5vw,80px);align-items:start}
+.menu__aside{position:sticky;top:32px;display:flex;flex-direction:column;gap:22px}
+.menu__aside .sec-head{margin-bottom:0}
+.menu__aside p{max-width:34ch;color:var(--cream-70)}
+.menu__note{
+  display:flex;gap:14px;align-items:flex-start;max-width:36ch;
+  padding-top:22px;border-top:1px solid var(--line);
+  color:var(--cream-70);font-size:1rem;line-height:1.6;
+}
+.menu__note b{font:400 var(--display);font-size:1.9rem;line-height:.9;color:var(--cream);flex:none}
+.menu__list{border-top:1px solid var(--line-strong)}
+.dish{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;
+  column-gap:12px;padding:22px 0 24px;border-bottom:1px solid var(--line);
+}
+.dish__no{font:500 .75rem/1 var(--sans);letter-spacing:.1em;color:var(--cream-mute);transform:translateY(-.15em)}
+.dish__name{font:500 clamp(1.25rem,2.3vw,1.75rem)/1.2 var(--sans);letter-spacing:-.01em;color:var(--cream)}
+.dish__desc{grid-column:2 / 3;margin-top:6px;color:var(--cream-70);font-size:1rem;line-height:1.55;max-width:44ch}
+.dish__price{font:400 clamp(1.45rem,2.6vw,2rem)/1 var(--display);letter-spacing:.01em;color:var(--cream);text-align:right;white-space:nowrap}
+.dish__price small{font:500 .75rem/1 var(--sans);letter-spacing:.1em;color:var(--cream-mute);margin-right:2px}
+.menu__foot{grid-column:2;margin-top:30px}
+.menu__more{
+  display:inline-flex;align-items:center;justify-content:center;
+  height:48px;padding:0 28px;border-radius:999px;
+  background:var(--cream);color:var(--plum);text-decoration:none;
+  font:600 .8125rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;
+  transition:transform .25s var(--ease-out),background-color .25s ease;
+}
+.menu__more:hover{background:#fff;transform:translateY(-2px)}
+
+/* book */
+.book{background-color:#0e0316;text-align:center}   /* the scene behind this section is --plate-book */
+.book .wrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:20px}
+.book .script{font-size:clamp(2.2rem,5vw,3.8rem);transform:rotate(-4deg);margin-bottom:-.1em}
+.book h2{
+  font-family:var(--display);font-weight:400;text-transform:uppercase;
+  font-size:clamp(3rem,10vw,7.6rem);line-height:.86;letter-spacing:.005em;
+}
+.book p{max-width:44ch;color:var(--cream-70);font-size:1.0625rem;line-height:1.65}
+.book__hours{
+  display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;
+  min-height:44px;max-width:100%;padding:11px 22px;margin-top:4px;
+  border:1px solid var(--line-strong);border-radius:28px;
+  font:500 .75rem/1.45 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--cream);
+}
+.book__hours i{width:7px;height:7px;border-radius:50%;background:var(--cream);flex:none}
+.book__alt{
+  margin-top:6px;color:var(--cream-70);font-size:1rem;
+}
+.book__alt a{
+  display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:var(--cream);
+  text-decoration:underline;text-decoration-color:var(--line-strong);text-underline-offset:5px;
+}
+.book__alt a:hover{text-decoration-color:var(--cream)}
+
+/* ---------- footer: the closing scene, no photo ----------
+   Deep plum field, a large soft pink neon glow bleeding up from the bottom edge (brightest below
+   the text block), a violet echo on the right, a radial vignette, a shade over the text zone so
+   the type sits on dark plum, and fine film grain. The top edge uses the shared seam layer
+   (.site-foot::after) so the booking scene melts into the footer with no line. Content: brand
+   column, Explore links, hours, a small signup row with a button, and a bottom bar with legal
+   links and Back to top. Nothing here animates. */
+.site-foot{
+  background-color:#12040f;
+  color:var(--cream);font-size:1rem;
+  padding:clamp(92px,14vh,150px) var(--gutter) calc(clamp(28px,5vh,48px) + env(safe-area-inset-bottom,0px));
+}
+.site-foot .wrap{position:relative}
+.site-foot__top{
+  display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.72fr) minmax(0,.9fr) minmax(0,1.5fr);
+  gap:clamp(28px,4vw,56px);
+  padding-bottom:clamp(36px,6vh,64px);
+}
+.site-foot__brand{min-width:0}
+.site-foot__brand .mark{margin-left:-6px}
+.site-foot__name{
+  margin-top:12px;font-family:var(--display);font-weight:400;
+  font-size:clamp(1.65rem,2.6vw,2.15rem);line-height:.95;letter-spacing:.02em;text-transform:uppercase;color:#fff;
+}
+.site-foot__line{margin-top:12px;max-width:30ch;color:var(--cream-70);font-size:.95rem;line-height:1.6}
+.site-foot__h{
+  font:600 .72rem/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;
+  color:var(--cream-70);margin-bottom:10px;
+}
+.site-foot__col ul{display:flex;flex-direction:column}
+.site-foot__col li{color:var(--cream-70);font-size:.95rem;line-height:1.55}
+.site-foot__col a,
+.site-foot__hours li{
+  display:inline-flex;align-items:center;min-height:44px;padding:0 2px;
+  color:#fff;letter-spacing:.02em;text-decoration:none;text-shadow:0 1px 14px rgba(8,1,7,.65);
+}
+.site-foot__col a:hover,
+.site-foot__top-link:hover{text-decoration:underline;text-underline-offset:5px}
+.site-foot__hours li{display:flex;gap:10px;align-items:baseline;justify-content:flex-start;color:var(--cream-70);text-shadow:none;min-height:36px}
+.site-foot__hours li b{font-weight:500;color:#fff;min-width:5.6em}
+.site-foot__signup{min-width:0}
+.site-foot__signup p{margin-top:2px;max-width:36ch;color:var(--cream-70);font-size:.95rem;line-height:1.6}
+.foot-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.foot-form input{
+  flex:1 1 190px;min-width:0;height:46px;padding:0 18px;
+  border:1px solid var(--line-strong);border-radius:999px;
+  background:rgba(15,3,12,.62);color:#fff;font:400 .95rem/1 var(--sans);
+  transition:border-color .25s ease,background-color .25s ease;
+}
+.foot-form input::placeholder{color:var(--cream-mute)}
+.foot-form input:focus{outline:none;border-color:#fff;background:rgba(15,3,12,.82)}
+.foot-form input:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+.foot-form button{
+  flex:none;height:46px;padding:0 24px;border:1px solid var(--cream);border-radius:999px;
+  background:var(--cream);color:var(--plum);cursor:pointer;
+  font:600 .75rem/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;
+  transition:background-color .25s ease,transform .25s var(--ease-out);
+}
+.foot-form button:hover{background:#fff}
+.foot-form button:active{transform:scale(.97)}
+.foot-form__note{margin-top:10px;min-height:1.5em;font-size:.875rem;line-height:1.5;color:var(--cream-70)}
+.site-foot__bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;
+  padding-top:18px;border-top:1px solid rgba(244,234,225,.16);
+  color:var(--cream-70);font-size:.875rem;letter-spacing:.02em;
+}
+.site-foot__legal{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}
+.site-foot__legal button,
+.site-foot__top-link{
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 8px;
+  color:#fff;text-decoration:none;letter-spacing:.04em;text-shadow:0 1px 14px rgba(8,1,7,.65);
+}
+.site-foot__legal button{
+  appearance:none;-webkit-appearance:none;border:0;background:none;cursor:pointer;
+  font:inherit;font-size:.875rem;letter-spacing:.04em;
+}
+.site-foot__legal button:hover{text-decoration:underline;text-underline-offset:5px}
+.site-foot__top-link{padding-right:2px}
+.site-foot__top-link i{font-style:normal;display:inline-block;transition:transform .3s var(--ease-out)}
+.site-foot__top-link:hover i{transform:translateY(-3px)}
+
+/* footer background layers, back to front inside ::before (z -2): vignette, text-zone shade,
+   fine grain (inline SVG noise), the pink glow rising from the bottom edge, magenta and violet
+   echoes, and the base plum-to-wine gradient. The glow is centred below the bottom edge
+   (y 128%) so its brightest part stays under the text block; the shade keeps the top dark. */
+.site-foot::before{
+  content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background-image:
+    radial-gradient(122% 102% at 50% 100%, rgba(8,1,7,0) 46%, rgba(8,1,7,.52) 84%, rgba(6,1,6,.9) 100%),
+    linear-gradient(180deg, rgba(23,4,16,.96) 0%, rgba(23,4,16,.86) 36%, rgba(23,4,16,.46) 60%, rgba(23,4,16,0) 80%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .96 0 0 0 0 .78 0 0 0 0 .88 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.55'/%3E%3C/svg%3E"),
+    radial-gradient(56% 96% at 50% 128%, rgba(255,80,172,.84) 0%, rgba(255,72,164,.46) 34%, rgba(255,66,160,.15) 58%, rgba(255,66,160,0) 78%),
+    radial-gradient(38% 86% at 86% 122%, rgba(150,92,255,.46) 0%, rgba(150,92,255,0) 72%),
+    radial-gradient(34% 82% at 12% 122%, rgba(255,96,120,.26) 0%, rgba(255,96,120,0) 74%),
+    linear-gradient(180deg, var(--plum) 0%, #17050f 40%, #1e0718 72%, #2c0a24 100%);
+  background-repeat:no-repeat,no-repeat,repeat,no-repeat,no-repeat,no-repeat,no-repeat;
+  background-size:100% 100%,100% 100%,180px 180px,100% 100%,100% 100%,100% 100%,100% 100%;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width:1000px){
+  .site-foot__top{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px clamp(24px,5vw,56px)}
+  .site-foot__brand{grid-column:1 / -1}
+  .site-foot__signup{grid-column:1 / -1}
+}
+@media (max-width:860px){
+  .menu__cols{grid-template-columns:minmax(0,1fr)}
+  .menu__aside{position:static}
+  .menu__foot{grid-column:1;margin-top:26px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:clamp(22px,4vw,36px)}
+  .tile:nth-child(3n+2){margin-top:clamp(18px,4vw,40px)}
+}
+
+@media (max-width:600px){
+  .site-foot__top{grid-template-columns:minmax(0,1fr);gap:28px}
+  .site-foot__bar{gap:2px 16px}
+  .site-foot__legal{margin-left:-8px}
+  .hero{padding-top:max(12px,env(safe-area-inset-top,0px))}
+  .hero__top{gap:8px 12px}
+  .nav{flex:1 1 100%;justify-content:space-between;gap:6px}
+  .pill{padding:0 13px;font-size:.6875rem;letter-spacing:.09em}
+  .hero__main{padding-block:clamp(12px,2.6vh,30px)}
+  .tagline{letter-spacing:.16em;padding-top:14px}
+  .sec-head h2 .script{display:block;margin:6px 0 0 -.2em}
+}
+
+@media (max-width:420px){
+  .dish{padding:20px 0 22px}
+  .tile__frame{border-radius:16px}
+}
+
+@media (max-width:350px){
+  .pill{padding:0 10px;font-size:.625rem;letter-spacing:.06em}
+}
+
+/* phones and small tablets: smaller sphere and cards (ring radius min(150px, 34vw) comes from the
+   script). The hero is no longer held at 100vh: it is exactly as tall as its contents, ending
+   right after the subline. The wordmark is followed by an in-flow ring zone (--ring-zone) that
+   holds the cards and the sphere; the script lifts the ring so the first card sits within
+   --ring-gap..--ring-gap+6px of the script line, and the subline follows the zone directly. */
+@media (max-width:720px){
+  :root{
+    --card-w:min(46vw,190px);
+    --stage-drop:calc(var(--card-h) * .5325);   /* sphere centre a little below the ring centre */
+    --ring-zone:calc(var(--card-h) * .8725 + var(--script) * .5 + 134px);
+  }
+  .hero{min-height:0}
+  .hero__main{flex:0 1 auto;justify-content:flex-start;padding-block:clamp(12px,2.6vh,30px)}
+  .wordmark{margin-bottom:var(--ring-zone)}
+  .tagline{margin-top:0}
+  .orbit{perspective-origin:50% var(--ring-y,46%)}
+  .orbit-world{top:var(--ring-y,46%)}
+  .orbit-card{width:78px;height:104px;margin:-52px 0 0 -39px}
+}
+
+/* motion preferences: keep the composition, drop the movement */
+@media (prefers-reduced-motion:reduce){
+  html:focus-within{scroll-behavior:auto}
+  html.js .stage{animation:none}
+  .stage{will-change:auto}
+  .stage__fallback{transition:none}
+  .orbit-world{will-change:auto}
+  .hero::before,.lookbook::before,.menu::before,.book::before{animation:none;will-change:auto;transform:scale(1.04)}
+  .marquee__track{animation:none;will-change:auto}
+  .js [data-reveal],.js .hline,.js .tile__frame{opacity:1 !important;transform:none !important;transition:none !important}
+  .js .nav__ind{transition:none !important}
+  *,*::before,*::after{
+    animation-duration:.01ms !important;animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;scroll-behavior:auto !important;
+  }
+}
+</style>
+<link rel="preload" as="image" href="https://seixaswellyson-sudo.github.io/plum-hour-concept/bg-neon-hero-landscape.webp" media="(min-width:721px)">
+<link rel="preload" as="image" href="https://seixaswellyson-sudo.github.io/plum-hour-concept/bg-neon-hero-portrait.webp" media="(max-width:720px)">
+</head>
+<body>
+<a class="skip" href="#lookbook">Skip to the lookbook</a>
+
+<header class="hero" id="top">
+  <!-- orbit-cards hero: six photo cards circle the centre stage; cards are built by the script below -->
+  <div class="orbit" aria-hidden="true">
+    <div class="orbit-world"></div>
+  </div>
+
+  <div class="hero__top">
+    <a class="mark" href="#top" aria-label="Louve Beauty, back to the top">
+      <span class="mark__dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <span class="nav__ind" aria-hidden="true"></span>
+      <a class="pill is-active" href="#top" aria-current="true">Home</a>
+      <a class="pill" href="#lookbook">Lookbook</a>
+      <a class="pill" href="#book">Contact</a>
+    </nav>
+  </div>
+
+  <div class="hero__main">
+    <h1 class="wordmark" aria-label="Louve Beauty">
+      <span class="wordmark__plum" aria-hidden="true">LOUVE</span>
+      <span class="wordmark__script" aria-hidden="true">beauty</span>
+    </h1>
+
+    <div class="stage" id="stage" aria-hidden="true">
+      <span class="stage__fallback"></span>
+      <canvas id="hero-canvas"></canvas>
+    </div>
+
+    <p class="tagline">A nail studio in Dunwoody, Atlanta. Acrylic, Gel-X and manicure, by appointment.</p>
+  </div>
+
+  <!-- near half of the ring: the script moves cards here so they pass in front of the sphere -->
+  <div class="orbit orbit--front" aria-hidden="true">
+    <div class="orbit-world"></div>
+  </div>
+</header>
+
+<!-- marquee strip: sits directly under the hero, scrolling right to left -->
+<div class="marquee">
+  <p class="sr">Acrylic, Gel-X, manicure and pedicure: the four things we do most.</p>
+  <div class="marquee__track" aria-hidden="true">
+    <div class="marquee__group">
+      <span class="marquee__item">ACRYLIC <i>·</i> GEL-X <i>·</i> MANICURE <i>·</i> PEDICURE <i>·</i></span>
+      <span class="marquee__item">ACRYLIC <i>·</i> GEL-X <i>·</i> MANICURE <i>·</i> PEDICURE <i>·</i></span>
+      <span class="marquee__item">ACRYLIC <i>·</i> GEL-X <i>·</i> MANICURE <i>·</i> PEDICURE <i>·</i></span>
+      <span class="marquee__item">ACRYLIC <i>·</i> GEL-X <i>·</i> MANICURE <i>·</i> PEDICURE <i>·</i></span>
+    </div>
+    <div class="marquee__group">
+      <span class="marquee__item">ACRYLIC <i>·</i> GEL-X <i>·</i> MANICURE <i>·</i> PEDICURE <i>·</i></span>
+      <span class="marquee__item">ACRYLIC <i>·</i> GEL-X <i>·</i> MANICURE <i>·</i> PEDICURE <i>·</i></span>
+      <span class="marquee__item">ACRYLIC <i>·</i> GEL-X <i>·</i> MANICURE <i>·</i> PEDICURE <i>·</i></span>
+      <span class="marquee__item">ACRYLIC <i>·</i> GEL-X <i>·</i> MANICURE <i>·</i> PEDICURE <i>·</i></span>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+  <!-- lookbook -->
+  <section class="band lookbook" id="lookbook" aria-labelledby="lookbook-title">
+    <div class="wrap">
+      <div class="sec-head sec-head--row">
+        <h2 id="lookbook-title" data-reveal>Lookbook <span class="script">the sets</span></h2>
+        <div class="chips" role="group" aria-label="Filter looks by finish" data-reveal data-reveal-last>
+          <button class="chip" type="button" data-filter="all" aria-pressed="true">All <sup>05</sup></button>
+          <button class="chip" type="button" data-filter="acrylic" aria-pressed="false">Acrylic <sup>02</sup></button>
+          <button class="chip" type="button" data-filter="gelx" aria-pressed="false">Gel-X <sup>02</sup></button>
+          <button class="chip" type="button" data-filter="manicure" aria-pressed="false">Manicure <sup>01</sup></button>
+        </div>
+      </div>
+
+      <ul class="grid" id="grid">
+        <li class="tile" data-reveal data-cat="acrylic">
+          <figure>
+            <div class="tile__frame">
+              <img data-name="plum" src="img06.webp" alt="Almond nails in a deep pink metallic finish resting on satin" width="720" height="480" loading="lazy" decoding="async">
+            </div>
+            <figcaption><span class="tile__name">Acrylic set</span><span class="tile__cat">Acrylic</span></figcaption>
+          </figure>
+        </li>
+        <li class="tile" data-reveal data-cat="gelx">
+          <figure>
+            <div class="tile__frame">
+              <img data-name="chrome" src="img03.webp" alt="Hand with pointed nails in a mirror silver finish on a dark backdrop" width="660" height="825" loading="lazy" decoding="async">
+            </div>
+            <figcaption><span class="tile__name">Gel-X set</span><span class="tile__cat">Gel-X</span></figcaption>
+          </figure>
+        </li>
+        <li class="tile" data-reveal data-cat="manicure">
+          <figure>
+            <div class="tile__frame">
+              <img data-name="milk" src="img05.webp" alt="Hand with pointed nails in a pale pink swirl on a dark backdrop" width="660" height="825" loading="lazy" decoding="async">
+            </div>
+            <figcaption><span class="tile__name">Manicure</span><span class="tile__cat">Manicure</span></figcaption>
+          </figure>
+        </li>
+        <li class="tile" data-reveal data-cat="acrylic">
+          <figure>
+            <div class="tile__frame">
+              <img data-name="chrome" src="img03.webp" alt="Close crop of mirror silver nails catching the light" width="660" height="825" loading="lazy" decoding="async" style="object-position:50% 12%">
+            </div>
+            <figcaption><span class="tile__name">Acrylic with art</span><span class="tile__cat">Acrylic</span></figcaption>
+          </figure>
+        </li>
+        <li class="tile" data-reveal data-cat="gelx">
+          <figure>
+            <div class="tile__frame">
+              <img data-name="plum" src="img06.webp" alt="Close crop of magenta metallic nails over soft folds of satin" width="720" height="480" loading="lazy" decoding="async" style="object-position:30% 62%">
+            </div>
+            <figcaption><span class="tile__name">Gel-X with art</span><span class="tile__cat">Gel-X</span></figcaption>
+          </figure>
+        </li>
+      </ul>
+      <p class="sr" id="filter-status" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- menu -->
+  <section class="band menu" id="menu" aria-labelledby="menu-title">
+    <div class="wrap menu__cols">
+      <div class="menu__aside">
+        <div class="sec-head">
+          <h2 id="menu-title" data-reveal>The <span class="script">price</span> menu</h2>
+          <p>Five ways to sit in the chair. Every set is shaped and finished by hand, in Dunwoody.</p>
+        </div>
+        <p class="menu__note" data-reveal><b>10</b><span>We open at nine, Monday to Friday, and Saturday until two thirty. By appointment only.</span></p>
+      </div>
+
+      <ol class="menu__list" aria-label="Services and prices">
+        <li class="dish" data-reveal>
+          <span class="dish__no" aria-hidden="true">01</span>
+          <h3 class="dish__name">Acrylic nails</h3>
+          <span class="dish__price"><small>$</small>55</span>
+          <p class="dish__desc">A full acrylic set with a solid colour included. Art is quoted on the day.</p>
+        </li>
+        <li class="dish" data-reveal>
+          <span class="dish__no" aria-hidden="true">02</span>
+          <h3 class="dish__name">Gel-X</h3>
+          <span class="dish__price"><small>$</small>65</span>
+          <p class="dish__desc">Soft gel extensions, light on the natural nail, solid colour included.</p>
+        </li>
+        <li class="dish" data-reveal>
+          <span class="dish__no" aria-hidden="true">03</span>
+          <h3 class="dish__name">Manicure</h3>
+          <span class="dish__price"><small>$</small>35</span>
+          <p class="dish__desc">Shape, cuticle care and polish, with the detail work that keeps it clean.</p>
+        </li>
+        <li class="dish" data-reveal>
+          <span class="dish__no" aria-hidden="true">04</span>
+          <h3 class="dish__name">House call</h3>
+          <span class="dish__price"><small>$</small>40</span>
+          <p class="dish__desc">We come to you within 35 minutes of Dunwoody. Two services minimum.</p>
+        </li>
+        <li class="dish" data-reveal>
+          <span class="dish__no" aria-hidden="true">05</span>
+          <h3 class="dish__name">Gel removal</h3>
+          <span class="dish__price"><small>$</small>10</span>
+          <p class="dish__desc">A careful soak-off, so the nail underneath stays where it should.</p>
+        </li>
+      </ol>
+      <div class="menu__foot" data-reveal data-reveal-last>
+        <a class="menu__more" href="#book">Book a chair</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- booking -->
+  <section class="band book" id="book" aria-labelledby="book-title">
+    <div class="wrap">
+      <span class="script">save your seat</span>
+      <h2 id="book-title" data-reveal>Book a chair</h2>
+      <p data-reveal>By appointment only. Call <a href="tel:+17703748508">(770) 374-8508</a> or <a href="https://louvebeautyy.glossgenius.com/">book online</a>, at 2337 Dunwoody Xing, Atlanta.</p>
+      <p class="book__hours" data-reveal><i aria-hidden="true"></i>Open 9 · Mon to Fri until 8:30</p>
+      <p class="book__alt" data-reveal>Here for the looks? <a href="#lookbook">Back to the lookbook</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot" aria-label="Site footer">
+  <div class="wrap">
+    <div class="site-foot__top">
+      <div class="site-foot__brand">
+        <a class="mark" href="#top" aria-label="Louve Beauty, back to the top">
+          <span class="mark__dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i></span>
+        </a>
+        <p class="site-foot__name">Louve Beauty</p>
+        <p class="site-foot__line">2337 Dunwoody Xing, Atlanta GA 30338. A nail studio in Dunwoody, by appointment.</p>
+      </div>
+      <nav class="site-foot__col" aria-label="Explore">
+        <h2 class="site-foot__h">Explore</h2>
+        <ul>
+          <li><a href="#lookbook">Lookbook</a></li>
+          <li><a href="#menu">Price menu</a></li>
+          <li><a href="#book">Book a chair</a></li>
+        </ul>
+      </nav>
+      <div class="site-foot__col">
+        <h2 class="site-foot__h">Hours</h2>
+        <ul class="site-foot__hours">
+          <li><b>Mon – Fri</b><span>9 – 8:30</span></li>
+          <li><b>Saturday</b><span>9 – 2:30</span></li>
+        </ul>
+      </div>
+      <div class="site-foot__signup">
+        <h2 class="site-foot__h">The list</h2>
+        <p>One short note a month: new sets, cancellations, nothing else.</p>
+        <form class="foot-form" id="foot-form" novalidate>
+          <label class="sr" for="foot-email">Email address</label>
+          <input id="foot-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@email.com" required>
+          <button type="submit">Join the list</button>
+        </form>
+        <p class="foot-form__note" id="foot-note" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="site-foot__bar">
+      <span>Louve Beauty — concept site, 2337 Dunwoody Xing, Atlanta</span>
+      <ul class="site-foot__legal" aria-label="Legal">
+        <li><button type="button" data-legal="Privacy">Privacy</button></li>
+        <li><button type="button" data-legal="Terms">Terms</button></li>
+        <li><button type="button" data-legal="Accessibility">Accessibility</button></li>
+      </ul>
+      <a class="site-foot__top-link" href="#top">Back to top <i aria-hidden="true">↑</i></a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduceMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var reduce = !!(reduceMq && reduceMq.matches);
+
+  /* ---------- header dots + hero beat: three dots, the active one filled, one step every 4 seconds ---------- */
+  var dotEls = Array.prototype.slice.call(document.querySelectorAll('.mark__dots i'));
+  var dotStep = 0;
+  function paintDots(n){
+    dotEls.forEach(function(d, i){
+      d.classList.toggle('is-on', i === n);
+    });
+  }
+  paintDots(0);
+  if(reduceMq && reduceMq.addEventListener){
+    reduceMq.addEventListener('change', function(e){
+      reduce = e.matches;
+      if(reduce){ dotStep = 0; paintDots(0); }
+    });
+  }
+  if(dotEls.length){
+    window.setInterval(function(){
+      if(reduce || document.hidden) return;
+      dotStep = (dotStep + 1) % dotEls.length;
+      paintDots(dotStep);
+      /* the three.js module listens for this and swaps shapes on the same beat */
+      window.dispatchEvent(new CustomEvent('plum:hero-step', { detail: { index: dotStep } }));
+    }, 4000);
+  }
+
+  /* ---------- lookbook filters ---------- */
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  var tiles = Array.prototype.slice.call(document.querySelectorAll('#grid .tile'));
+  var status = document.getElementById('filter-status');
+  var names = {all:'All looks', acrylic:'Acrylic', gelx:'Gel-X', manicure:'Manicure'};
+  function filter(key){
+    var shown = 0;
+    tiles.forEach(function(t){
+      var hit = (key === 'all' || t.getAttribute('data-cat') === key);
+      t.hidden = !hit;
+      if(hit) shown++;
+    });
+    chips.forEach(function(c){
+      c.setAttribute('aria-pressed', c.getAttribute('data-filter') === key ? 'true' : 'false');
+    });
+    if(status){ status.textContent = 'Showing ' + shown + ' of ' + tiles.length + ' looks — ' + (names[key] || key); }
+  }
+  chips.forEach(function(c){
+    c.addEventListener('click', function(){ filter(c.getAttribute('data-filter')); });
+  });
+
+  /* ---------- scroll reveals, below the hero: gentle, once only, slow-fast-slow ----------
+     - headings: split into visual lines, each line rising out of its own overflow mask
+     - body copy, list rows, pills: fade up 24px, 70ms stagger, 0.8s
+     - gallery images: tile fades while its frame settles from 1.06 scale to 1 over 900ms
+     - buttons / CTAs ([data-reveal-last]): fade up last, after the copy in the same batch
+     Reduced motion (or no IntersectionObserver): nothing is split or hidden, all is visible. */
+  var heads = Array.prototype.slice.call(document.querySelectorAll('.lookbook h2, .menu h2, .book h2, .dish__name'));
+  var revealEls = [];
+  var revealIO = null, headIO = null;
+  var ioOpts = { rootMargin: '0px 0px -6% 0px', threshold: 0.1 };
+  function canAnimate(){ return !(reduceMq && reduceMq.matches) && ('IntersectionObserver' in window); }
+
+  /* Split a heading into visual lines. Words become inline tokens; an inline accent such as
+     <span class="script">after dark</span> stays whole. A token begins a new visual line when
+     it starts left of the token before it (i.e. the text wrapped). Each line is rebuilt as
+     <span class="hmask"><span class="hline">...</span></span>. */
+  function splitHeading(el){
+    var tokens = [];
+    Array.prototype.slice.call(el.childNodes).forEach(function(n){
+      if(n.nodeType === 3){
+        n.nodeValue.split(/\s+/).forEach(function(w){ if(w) tokens.push({ text: w }); });
+      } else if(n.nodeType === 1){
+        if(n.tagName === 'BR') return;
+        if(n.classList.contains('script') || !n.children.length){ tokens.push({ node: n.cloneNode(true) }); return; }
+        n.textContent.split(/\s+/).forEach(function(w){ if(w) tokens.push({ text: w }); });
+      }
+    });
+    if(!tokens.length) return;
+    el.textContent = '';
+    var spans = [];
+    tokens.forEach(function(t){
+      var w = document.createElement('span');
+      w.className = 'hw';
+      if(t.node) w.appendChild(t.node); else w.textContent = t.text;
+      el.appendChild(w); el.appendChild(document.createTextNode(' '));
+      spans.push(w);
+    });
+    var lines = [], cur = [], prevLeft = null;
+    spans.forEach(function(w){
+      var left = w.getBoundingClientRect().left;
+      if(prevLeft !== null && left < prevLeft - 1){ lines.push(cur); cur = []; }
+      cur.push(w); prevLeft = left;
+    });
+    if(cur.length) lines.push(cur);
+    el.textContent = '';
+    lines.forEach(function(ws){
+      var mask = document.createElement('span'); mask.className = 'hmask';
+      var line = document.createElement('span'); line.className = 'hline';
+      ws.forEach(function(w, i){ line.appendChild(w); if(i < ws.length - 1) line.appendChild(document.createTextNode(' ')); });
+      mask.appendChild(line); el.appendChild(mask);
+    });
+  }
+
+  function initReveals(){
+    heads.forEach(function(h){
+      h.removeAttribute('data-reveal');
+      if(!canAnimate()){ h.classList.add('is-in'); return; }
+      h.classList.add('hl');
+      splitHeading(h);
+    });
+    revealEls = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
+    if(!canAnimate()){
+      revealEls.forEach(function(el){ el.classList.add('is-in'); });
+      return;
+    }
+    headIO = new IntersectionObserver(function(entries){
+      var order = 0;
+      entries.forEach(function(entry){
+        var h = entry.target;
+        if(!entry.isIntersecting || h.classList.contains('is-in')) return;
+        var lines = h.querySelectorAll('.hline'), base = order * 70;
+        for(var i = 0; i < lines.length; i++) lines[i].style.transitionDelay = (base + i * 110) + 'ms';
+        h.classList.add('is-in');
+        headIO.unobserve(h);
+        order++;
+      });
+    }, ioOpts);
+    heads.forEach(function(h){ headIO.observe(h); });
+
+    revealIO = new IntersectionObserver(function(entries){
+      var normal = [], later = [];
+      entries.forEach(function(entry){
+        var el = entry.target;
+        if(!entry.isIntersecting || el.classList.contains('is-in')) return;
+        (el.hasAttribute('data-reveal-last') ? later : normal).push(el);
+      });
+      normal.concat(later).forEach(function(el, i){
+        var extra = el.hasAttribute('data-reveal-last') ? 140 : 0;
+        el.style.setProperty('--d', (i * 70 + extra) + 'ms');
+        el.classList.add('is-in');
+        revealIO.unobserve(el);
+      });
+    }, ioOpts);
+    revealEls.forEach(function(el){ revealIO.observe(el); });
+
+    if(reduceMq && reduceMq.addEventListener){
+      reduceMq.addEventListener('change', function(e){
+        /* reduced motion switched on mid-visit: show anything still waiting, no stagger */
+        if(!e.matches) return;
+        Array.prototype.slice.call(document.querySelectorAll('[data-reveal], .hl')).forEach(function(el){
+          if(el.classList.contains('is-in')) return;
+          el.style.setProperty('--d', '0ms');
+          var ls = el.querySelectorAll('.hline');
+          for(var i = 0; i < ls.length; i++) ls[i].style.transitionDelay = '0ms';
+          el.classList.add('is-in');
+          if(revealIO) revealIO.unobserve(el);
+          if(headIO) headIO.unobserve(el);
+        });
+      });
+    }
+  }
+
+  /* headings are measured for line breaks once the web fonts have settled (so the masks match
+     the final line wrapping); until then they stay hidden by their [data-reveal] rule */
+  var revealsReady = false;
+  function startReveals(){ if(revealsReady) return; revealsReady = true; initReveals(); }
+  if(canAnimate() && document.fonts && document.fonts.ready && document.fonts.ready.then){
+    document.fonts.ready.then(startReveals, startReveals);
+    window.setTimeout(startReveals, 1800);       /* safety net if the font request hangs */
+  } else {
+    startReveals();
+  }
+})();
+</script>
+<script type="module">
+/* ---------- hero scene: chrome shapes (torus knot -> ring -> icosahedron), three.js r160 (ES module from jsDelivr) ---------- */
+const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const stage = document.getElementById('stage');
+const canvas = document.getElementById('hero-canvas');
+const reduceQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false, addEventListener: null };
+const clamp01 = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+function webglAvailable() {
+  try {
+    const probe = document.createElement('canvas');
+    return !!(window.WebGLRenderingContext && (probe.getContext('webgl2') || probe.getContext('webgl')));
+  } catch (err) { return false; }
+}
+
+if (stage && canvas && webglAvailable()) {
+  import(THREE_URL).then(start).catch(function () { /* offline or blocked CDN: the CSS fallback stays visible */ });
+}
+
+/* equirect studio panorama painted on a canvas: plum night, cream softbox up top, pink key left, cream kicker right */
+function paintStudio(THREE) {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 512;
+  const g = c.getContext('2d');
+  let gr = g.createLinearGradient(0, 0, 0, 512);
+  gr.addColorStop(0, '#3d102d');
+  gr.addColorStop(0.5, '#1d0616');
+  gr.addColorStop(1, '#0c0207');
+  g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
+
+  gr = g.createLinearGradient(0, 36, 0, 196);
+  gr.addColorStop(0, 'rgba(255,244,232,0)');
+  gr.addColorStop(0.46, 'rgba(255,244,232,.94)');
+  gr.addColorStop(1, 'rgba(255,244,232,0)');
+  g.fillStyle = gr; g.fillRect(110, 36, 804, 160);
+
+  gr = g.createRadialGradient(218, 300, 8, 218, 300, 215);
+  gr.addColorStop(0, 'rgba(255,128,190,.96)');
+  gr.addColorStop(0.36, 'rgba(236,58,142,.62)');
+  gr.addColorStop(1, 'rgba(236,58,142,0)');
+  g.fillStyle = gr; g.fillRect(0, 70, 470, 442);
+
+  gr = g.createRadialGradient(806, 252, 8, 806, 252, 175);
+  gr.addColorStop(0, 'rgba(255,238,218,.92)');
+  gr.addColorStop(0.4, 'rgba(246,206,178,.44)');
+  gr.addColorStop(1, 'rgba(246,206,178,0)');
+  g.fillStyle = gr; g.fillRect(600, 50, 424, 410);
+
+  gr = g.createRadialGradient(512, 520, 16, 512, 520, 330);
+  gr.addColorStop(0, 'rgba(156,34,98,.72)');
+  gr.addColorStop(1, 'rgba(156,34,98,0)');
+  g.fillStyle = gr; g.fillRect(150, 300, 724, 212);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/* soft contact shadow: a radial falloff drawn into a texture, laid on a plane under the knot */
+function paintShadow(THREE) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(128, 128, 4, 128, 128, 124);
+  gr.addColorStop(0, 'rgba(5,1,4,.86)');
+  gr.addColorStop(0.4, 'rgba(5,1,4,.52)');
+  gr.addColorStop(0.76, 'rgba(5,1,4,.14)');
+  gr.addColorStop(1, 'rgba(5,1,4,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function start(THREE) {
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+  } catch (err) { return; /* no usable WebGL context: the CSS fallback stays visible */ }
+
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+  if ('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  const scene = new THREE.Scene();
+  scene.environment = paintStudio(THREE);
+
+  const camera = new THREE.PerspectiveCamera(34, 0.75, 0.1, 40);
+  camera.position.set(0, 0.34, 5.4);
+  camera.lookAt(0, 0.02, 0);
+
+  /* the shapes: torus knot -> thick twisted ring -> icosahedron, all on one shared chrome material.
+     rig carries the pointer follow; each visible mesh carries its own slow spin. */
+  const rig = new THREE.Group();
+  rig.rotation.set(0.12, 0, 0);
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xf4eae1, metalness: 1, roughness: 0.15, envMapIntensity: 1.3 });
+  const shapes = [
+    { geometry: new THREE.TorusKnotGeometry(0.62, 0.2, 240, 40, 2, 3), rotation: [0.35, 0.5, 0] },
+    { geometry: new THREE.TorusGeometry(0.64, 0.24, 48, 160), rotation: [0.78, 0.2, 0.34] },
+    { geometry: new THREE.IcosahedronGeometry(0.8, 0), rotation: [0.42, 0.62, 0.12] }
+  ];
+  /* if the CDN was slow to load, open on whichever shape the header dots already point at */
+  const dotsNow = Array.prototype.slice.call(document.querySelectorAll('.mark__dots i'));
+  const dotAt = dotsNow.findIndex(function (d) { return d.classList.contains('is-on'); });
+  const initial = dotAt > 0 && dotAt < shapes.length ? dotAt : 0;
+  const meshes = shapes.map(function (shape, i) {
+    const mesh = new THREE.Mesh(shape.geometry, chrome);
+    mesh.rotation.set(shape.rotation[0], shape.rotation[1], shape.rotation[2]);
+    mesh.visible = i === initial;
+    rig.add(mesh);
+    return mesh;
+  });
+  scene.add(rig);
+
+  /* soft contact shadow plane under it */
+  const shadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.4, 2.4),
+    new THREE.MeshBasicMaterial({ map: paintShadow(THREE), transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false })
+  );
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.set(0, -1.14, -0.05);
+  scene.add(shadow);
+
+  /* studio rig: one pink point light, one cream point light */
+  const pinkLight = new THREE.PointLight(0xff3d9a, 80, 0, 2);
+  pinkLight.position.set(2.3, 1.5, 2.6);
+  const creamLight = new THREE.PointLight(0xfff0dc, 60, 0, 2);
+  creamLight.position.set(-2.5, 2.1, 2.2);
+  scene.add(pinkLight, creamLight);
+
+  /* pointer parallax: target -1..1, rotation eased with lerp 0.05 per frame */
+  const pointer = { x: 0, y: 0 };
+  const BASE_X = 0.12, TILT_X = 0.5, TILT_Y = 0.75, LERP = 0.05, SPIN = 0.3;
+  function onMove(e) {
+    if (e.pointerType === 'touch') return;
+    pointer.x = clamp01((e.clientX / window.innerWidth) * 2 - 1, -1, 1);
+    pointer.y = clamp01((e.clientY / window.innerHeight) * 2 - 1, -1, 1);
+  }
+  function onLeave() { pointer.x = 0; pointer.y = 0; }
+  window.addEventListener('pointermove', onMove, { passive: true });
+  document.documentElement.addEventListener('pointerleave', onLeave);
+  window.addEventListener('blur', onLeave);
+
+  function resize() {
+    const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight);
+    if (canvas.width === Math.round(w * renderer.getPixelRatio()) && canvas.height === Math.round(h * renderer.getPixelRatio())) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+
+  /* shape cycle: the outgoing shape eases 1 -> 0.85 while the incoming one eases 0.85 -> 1, 700ms */
+  const SWAP_MS = 700, MIN_SCALE = 0.85;
+  let current = initial, swap = null;
+
+  function finishSwap() {
+    if (!swap) return;
+    meshes[swap.from].visible = false; meshes[swap.from].scale.setScalar(1);
+    meshes[swap.to].visible = true;   meshes[swap.to].scale.setScalar(1);
+    current = swap.to; swap = null;
+  }
+  function showShape(index, instant) {
+    const next = ((index % meshes.length) + meshes.length) % meshes.length;
+    finishSwap();
+    if (instant || next === current) {
+      meshes.forEach(function (m, i) { m.visible = i === next; m.scale.setScalar(1); });
+      current = next;
+      return;
+    }
+    const out = meshes[current], inc = meshes[next];
+    swap = { from: current, to: next, start: 0, running: false };
+    out.visible = true; out.scale.setScalar(1);         /* outgoing starts at 1 and eases down to 0.85 */
+    inc.visible = true; inc.scale.setScalar(MIN_SCALE); /* incoming starts at 0.85 and eases up to 1 */
+  }
+
+  function step(dt, now) {
+    meshes.forEach(function (m) { if (m.visible) m.rotation.y += SPIN * dt; });   /* slow rotation */
+    if (swap) {
+      if (!swap.running) { swap.start = now; swap.running = true; }
+      const p = clamp01((now - swap.start) / SWAP_MS, 0, 1);
+      const ease = 1 - Math.pow(1 - p, 3);
+      meshes[swap.from].scale.setScalar(1 - (1 - MIN_SCALE) * ease);
+      meshes[swap.to].scale.setScalar(MIN_SCALE + (1 - MIN_SCALE) * ease);
+      if (p >= 1) finishSwap();
+    }
+    rig.rotation.x += ((BASE_X + pointer.y * TILT_X) - rig.rotation.x) * LERP;
+    rig.rotation.y += ((pointer.x * TILT_Y) - rig.rotation.y) * LERP;
+  }
+  function draw() { renderer.render(scene, camera); }
+
+  /* static pose for prefers-reduced-motion: first shape, base rotations, no swap, no spin */
+  function staticPose() {
+    rig.rotation.set(0.12, 0.14, 0);
+    current = 0; swap = null;
+    meshes.forEach(function (m, i) {
+      m.visible = i === 0;
+      m.scale.setScalar(1);
+      m.rotation.set(shapes[i].rotation[0], shapes[i].rotation[1], shapes[i].rotation[2]);
+    });
+  }
+
+  let raf = null, last = 0, onScreen = true;
+
+  function animating() { return !reduceQuery.matches && onScreen && !document.hidden; }
+
+  function tick(now) {
+    raf = null;
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+    last = now;
+    step(dt, now);
+    draw();
+    if (animating()) raf = window.requestAnimationFrame(tick);
+  }
+  function play() {
+    resize();
+    if (animating()) {
+      if (raf === null) { last = 0; raf = window.requestAnimationFrame(tick); }
+    } else {
+      if (raf !== null) { window.cancelAnimationFrame(raf); raf = null; }
+      if (reduceQuery.matches) {         /* reduced motion: one static frame, loop stopped */
+        staticPose();
+        draw();
+      }
+      /* hidden tab / scrolled off-screen: just pause; the current pose and any swap stay put */
+    }
+  }
+
+  /* the classic script steps the header dots every 4s and fires this on the same beat */
+  window.addEventListener('plum:hero-step', function (e) {
+    if (reduceQuery.matches) return;
+    showShape(e && e.detail ? e.detail.index : current + 1, false);
+  });
+
+  /* pause off-screen and in background tabs */
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) { onScreen = entries[0].isIntersecting; play(); }, { threshold: 0 }).observe(stage);
+  }
+  document.addEventListener('visibilitychange', play);
+  if (reduceQuery.addEventListener) reduceQuery.addEventListener('change', play);
+  if ('ResizeObserver' in window) { new ResizeObserver(function () { resize(); draw(); }).observe(stage); }
+  else { window.addEventListener('resize', function () { resize(); draw(); }); }
+
+  stage.classList.add('is-live');        /* hides the CSS stand-in */
+  play();
+}
+</script>
+<script>
+(function(){
+  'use strict';
+  var backLayer = document.querySelector('.orbit');
+  var backWorld = backLayer ? backLayer.querySelector('.orbit-world') : null;
+  if(!backWorld) return;
+  var frontLayer = document.querySelector('.orbit--front');
+  var frontWorld = frontLayer ? frontLayer.querySelector('.orbit-world') : null;
+  var heroEl = document.querySelector('.hero');
+  var scriptEl = heroEl ? heroEl.querySelector('.wordmark__script') : null;
+  var stageEl = document.getElementById('stage');
+  var taglineEl = heroEl ? heroEl.querySelector('.tagline') : null;
+
+  var reduceMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var narrowMq = window.matchMedia ? window.matchMedia('(max-width: 720px)') : null;
+  var reduce = !!(reduceMq && reduceMq.matches);
+
+  /* six cards, 60 degrees apart; the three lookbook shots repeat.
+     Desktop: 140x186 cards on a radius that starts at 430px; layout() shrinks it until the ring's
+     whole swept envelope fits between the script line and the tagline and inside the side edges.
+     Under 720px: 78x104 cards (CSS) on a min(150px, 34vw) radius, lifted straight under the script
+     line so the gap stays inside --ring-gap..--ring-gap+6px at every rotation angle. */
+  var IMAGES = ['img03.webp', 'img05.webp', 'img06.webp'];
+  var COUNT = 6, STEP = 360 / COUNT;
+  var RADIUS_DESKTOP = 430, RADIUS_MIN = 190, RADIUS_NARROW_MAX = 150, RADIUS_NARROW_VW = 34;
+  var GAP = 12;            /* script line -> first card of the swept envelope (--ring-gap) */
+  var EDGE = 12;           /* clearance kept to the left / right viewport edge */
+  var TAG_GAP = 10;        /* the ring and the floating sphere stay this far above the tagline box */
+  var FLOAT = 12;          /* heroFloat travel, ±12px */
+  var STAGE_DROP = 8;      /* desktop --stage-drop */
+  var SPHERE_HALF = 0.34;  /* sphere visual half-height as a fraction of --card-h */
+  var desktopRadius = RADIUS_DESKTOP;
+  var spin = 0;
+
+  function narrow(){ return !!(narrowMq && narrowMq.matches); }
+  function ringRadius(){
+    return narrow() ? Math.min(RADIUS_NARROW_MAX, window.innerWidth * RADIUS_NARROW_VW / 100) : desktopRadius;
+  }
+
+  var cards = [];
+  for(var i = 0; i < COUNT; i++){
+    var angle = i * STEP;                                  /* 0, 60, 120, 180, 240, 300 */
+    var card = document.createElement('div');
+    card.className = 'orbit-card';
+    card._rad = angle * Math.PI / 180;                     /* fixed angle on the ring; the world carries the spin */
+    var img = document.createElement('img');
+    img.src = IMAGES[i % IMAGES.length];
+    img.alt = '';                       /* the whole ring is decorative and aria-hidden */
+    img.width = 140; img.height = 186;
+    img.draggable = false;
+    img.decoding = 'async';
+    card.appendChild(img);
+    backWorld.appendChild(card);
+    cards.push(card);
+  }
+
+  /* card i sits at translateX(sin(angle) * R) translateZ(cos(angle) * R) in the ring; pose() appends
+     its facing rotation, so only the position part is stored here. */
+  function place(R){
+    for(var i = 0; i < cards.length; i++){
+      var a = cards[i]._rad;
+      cards[i]._base =
+        'translateX(' + (Math.sin(a) * R).toFixed(2) + 'px) ' +
+        'translateZ(' + (Math.cos(a) * R).toFixed(2) + 'px)';
+    }
+  }
+
+  /* write the ring pose for a given spin angle and radius:
+     - turn the world: rotateX(12deg) rotateZ(-2deg) rotateY(angle);
+     - billboard every card: the world's rotation is undone on the card itself, in reverse order
+       (rotateY(-angle) rotateZ(2deg) rotateX(-12deg)), so world x card = identity and the card
+       always faces the camera square-on, never edge-on;
+     - sort each card by where it currently is on the ring. cos(fixed angle + angle) is the card's z:
+       positive = near half (opacity .95, front layer, over the sphere), negative = far half
+       (opacity .35, rear layer, behind the sphere). Both layers sit under the wordmark. */
+  function pose(angle, R){
+    place(R);
+    var tilt = 'rotateX(12deg) rotateZ(-2deg) rotateY(' + angle.toFixed(5) + 'rad)';
+    var face = 'rotateY(' + (-angle).toFixed(5) + 'rad) rotateZ(2deg) rotateX(-12deg)';
+    backWorld.style.transform = tilt;
+    if(frontWorld) frontWorld.style.transform = tilt;
+    for(var i = 0; i < cards.length; i++){
+      var card = cards[i];
+      card.style.transform = card._base + ' ' + face;
+      var near = Math.cos(card._rad + angle) > 0;
+      card.classList.toggle('is-near', near);
+      var target = near && frontWorld ? frontWorld : backWorld;
+      if(card.parentNode !== target) target.appendChild(card);
+    }
+  }
+  function paint(){ pose(spin, ringRadius()); }
+
+  /* Measure the ring's swept envelope for a candidate radius using the real CSS 3D projection:
+     step the spin through one 60-degree period (the six cards are identical in geometry) and
+     union the six cards' bounding boxes. Returns distances from the ring centre. */
+  function probe(R){
+    var top = Infinity, bottom = -Infinity, half = 0, origin = null;
+    for(var k = 0; k < 12; k++){
+      pose(k * 5 * Math.PI / 180, R);
+      origin = backWorld.getBoundingClientRect();          /* 0x0 world box: its corner is the ring centre */
+      for(var i = 0; i < cards.length; i++){
+        var r = cards[i].getBoundingClientRect();
+        if(r.top < top) top = r.top;
+        if(r.bottom > bottom) bottom = r.bottom;
+        var side = Math.max(Math.abs(r.left - origin.left), Math.abs(r.right - origin.left));
+        if(side > half) half = side;
+      }
+    }
+    pose(spin, R);
+    return { top: origin.top - top, bottom: bottom - origin.top, half: half };
+  }
+
+  /* Fit the ring to the free band between the script line and the tagline (desktop) or lift it
+     straight under the script line (phones), then store its centre as --ring-y on the hero so
+     the world, the perspective origin and the stage all follow. */
+  function layout(){
+    if(!heroEl || !scriptEl || !taglineEl) return;
+    var heroTop = heroEl.getBoundingClientRect().top;
+    /* use the script line's glyph box (not just the clipped element box): the rotated italic
+       face overhangs its box a little, so its bottom is the higher of the element and the text
+       range. The ring is fitted below this line, so no card can enter it at any angle. */
+    var scriptBottom = scriptEl.getBoundingClientRect().bottom - heroTop;
+    if(document.createRange){
+      var range = document.createRange();
+      range.selectNodeContents(scriptEl);
+      var glyphBottom = range.getBoundingClientRect().bottom - heroTop;
+      if(glyphBottom > scriptBottom) scriptBottom = glyphBottom;
+    }
+    var p, R, k, it;
+    if(narrow()){
+      R = Math.min(RADIUS_NARROW_MAX, window.innerWidth * RADIUS_NARROW_VW / 100);
+      p = probe(R);
+      heroEl.style.setProperty('--ring-y', (scriptBottom + GAP + p.top).toFixed(2) + 'px');
+      paint();
+      return;
+    }
+    var tagTop = taglineEl.getBoundingClientRect().top - heroTop;
+    var cardH = stageEl ? stageEl.getBoundingClientRect().height : 0;
+    var sphereExt = STAGE_DROP + SPHERE_HALF * cardH + FLOAT;  /* ring centre -> lowest sphere edge */
+    var availW = window.innerWidth - 2 * EDGE;
+    var availH = tagTop - scriptBottom - TAG_GAP;
+    R = RADIUS_DESKTOP;
+    p = probe(R);
+    for(it = 0; it < 8; it++){
+      var needW = p.half * 2 + 2 * EDGE;
+      var needH = GAP + p.top + Math.max(p.bottom, sphereExt) + TAG_GAP;
+      k = Math.min(1, availW / needW, availH / needH);
+      if(k > 0.995) break;
+      R = Math.max(RADIUS_MIN, R * k * 0.98);
+      p = probe(R);
+    }
+    desktopRadius = R;
+    heroEl.style.setProperty('--ring-y', (scriptBottom + GAP + p.top).toFixed(2) + 'px');
+    paint();
+  }
+
+  /* ---------- animation: one lap every 48s, paused off-screen and in background tabs ---------- */
+  var LAP_SECONDS = 48;
+  var SPEED = (Math.PI * 2) / LAP_SECONDS;                  /* radians per second */
+  var raf = null, last = 0, onScreen = true;
+
+  function animating(){ return !reduce && onScreen && !document.hidden; }
+
+  function tick(now){
+    raf = null;
+    var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+    last = now;
+    spin = (spin + SPEED * dt) % (Math.PI * 2);
+    paint();
+    if(animating()) raf = window.requestAnimationFrame(tick);
+  }
+  function play(){
+    if(animating()){
+      if(raf === null){ last = 0; raf = window.requestAnimationFrame(tick); }
+    } else {
+      if(raf !== null){ window.cancelAnimationFrame(raf); raf = null; }
+      if(reduce){ spin = 0; paint(); }                      /* reduced motion: fixed tilted ring */
+    }
+  }
+
+  place(desktopRadius);
+  layout();
+
+  /* pause off-screen and in background tabs, like the hero scene.
+     Watch the full-size .orbit layer, not the 0x0 world (zero-area targets never intersect). */
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(entries){ onScreen = entries[0].isIntersecting; play(); }, { threshold: 0 }).observe(backLayer || backWorld);
+  }
+  document.addEventListener('visibilitychange', play);
+  if(reduceMq && reduceMq.addEventListener){
+    reduceMq.addEventListener('change', function(e){ reduce = e.matches; play(); });
+  }
+  /* refit on resize (the 720px breakpoint changes the radius) and once the fonts have settled */
+  var relayoutQueued = false;
+  function queueLayout(){
+    if(relayoutQueued) return;
+    relayoutQueued = true;
+    window.requestAnimationFrame(function(){ relayoutQueued = false; layout(); });
+  }
+  window.addEventListener('resize', queueLayout, { passive: true });
+  window.addEventListener('load', queueLayout);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(queueLayout);
+  play();
+})();
+</script>
+<script>
+/* smooth inertia scrolling: wheel and touch move a target position, and a rAF loop eases the
+   real page scroll toward it (exponential glide, like Lenis), so the whole page - pins, reveals,
+   parallax, ring - glides instead of jumping. No packages. Native scrollbars, keyboard and
+   programmatic scroll still work: any scroll the loop did not write re-syncs the target.
+   Reduced motion: nothing is intercepted, the browser scrolls natively. */
+(function(){
+  'use strict';
+  var reduceMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var reduce = !!(reduceMq && reduceMq.matches);
+  var EASE = 6.2;                 /* per-second lerp rate: ~0.1 per frame at 60fps */
+  var current = window.scrollY || 0;
+  var target = current;
+  var running = false, raf = null, lastT = 0, lastWritten = NaN;
+
+  function maxScroll(){
+    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  }
+  function clamp(v, lo, hi){ return v < lo ? lo : (v > hi ? hi : v); }
+  function write(y){
+    try { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); }
+    catch(err){ window.scrollTo(0, y); }
+    lastWritten = window.scrollY;
+  }
+  function tick(now){
+    var dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 0.016;
+    lastT = now;
+    var diff = target - current;
+    if(Math.abs(diff) < 0.35){ current = target; write(current); running = false; raf = null; lastT = 0; return; }
+    current += diff * (1 - Math.exp(-EASE * dt));
+    if(Math.abs(target - current) < 0.35) current = target;
+    write(current);
+    raf = window.requestAnimationFrame(tick);
+  }
+  function kick(){
+    if(reduce) return;
+    if(running) return;
+    /* resync with wherever the page actually is (native jumps, scrollbar drags) before gliding */
+    current = window.scrollY;
+    if(Math.abs(current - target) > 4000) target = current;
+    running = true; lastT = 0;
+    raf = window.requestAnimationFrame(tick);
+  }
+  function stop(){
+    if(raf !== null) window.cancelAnimationFrame(raf);
+    raf = null; running = false; lastT = 0;
+    current = target = window.scrollY;
+  }
+  function glideTo(y){ target = clamp(y, 0, maxScroll()); current = window.scrollY; kick(); }
+
+  /* a scroll we did not write (keyboard, scrollbar, find-in-page) takes over the target */
+  window.addEventListener('scroll', function(){
+    if(!running) return;
+    var y = window.scrollY;
+    if(Math.abs(y - lastWritten) > 2){ current = target = y; }
+  }, { passive: true });
+
+  /* wheel: accumulate into the target; the loop eases toward it */
+  window.addEventListener('wheel', function(e){
+    if(reduce || e.ctrlKey) return;                    /* ctrl+wheel is pinch zoom: leave it */
+    if(e.target && e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
+    var d = e.deltaY;
+    if(e.deltaMode === 1) d *= 16; else if(e.deltaMode === 2) d *= window.innerHeight;
+    if(!d) return;
+    e.preventDefault();
+    var base = running ? target : window.scrollY;
+    target = clamp(base + d, 0, maxScroll());
+    current = window.scrollY;
+    if(!running){ running = true; lastT = 0; raf = window.requestAnimationFrame(tick); }
+  }, { passive: false });
+
+  /* touch: one finger drags the target; on release the flick velocity keeps it gliding */
+  var tId = null, tStartY = 0, tStartTarget = 0, tLastY = 0, tLastT = 0, tVel = 0, tActive = false;
+  function isField(el){ return !!(el && el.closest && el.closest('input,textarea,select,[contenteditable]')); }
+  window.addEventListener('touchstart', function(e){
+    if(reduce || e.touches.length !== 1 || isField(e.target)) return;
+    tActive = true; tId = e.touches[0].identifier;
+    tStartY = tLastY = e.touches[0].clientY;
+    tStartTarget = running ? target : window.scrollY;
+    tLastT = e.timeStamp || performance.now(); tVel = 0;
+  }, { passive: true });
+  window.addEventListener('touchmove', function(e){
+    if(!tActive || reduce) return;
+    var t = null;
+    for(var i = 0; i < e.touches.length; i++) if(e.touches[i].identifier === tId) t = e.touches[i];
+    if(!t) return;
+    e.preventDefault();
+    var now = e.timeStamp || performance.now();
+    var dy = tLastY - t.clientY, dt = Math.max(8, now - tLastT) / 1000;
+    tVel = tVel * 0.55 + (dy / dt) * 0.45;
+    tLastY = t.clientY; tLastT = now;
+    target = clamp(tStartTarget + (tStartY - t.clientY), 0, maxScroll());
+    current = window.scrollY;
+    if(!running){ running = true; lastT = 0; raf = window.requestAnimationFrame(tick); }
+  }, { passive: false });
+  function touchEnd(e){
+    if(!tActive) return;
+    tActive = false;
+    if(reduce) return;
+    var now = performance.now();
+    if(now - tLastT < 90){
+      var extra = clamp(tVel * 0.24, -1400, 1400);
+      target = clamp(target + extra, 0, maxScroll());
+    }
+    if(!running && target !== window.scrollY){ current = window.scrollY; running = true; lastT = 0; raf = window.requestAnimationFrame(tick); }
+  }
+  window.addEventListener('touchend', touchEnd, { passive: true });
+  window.addEventListener('touchcancel', touchEnd, { passive: true });
+
+  /* in-page anchors glide instead of jumping */
+  document.addEventListener('click', function(e){
+    if(reduce || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if(!a) return;
+    var href = a.getAttribute('href');
+    if(!href || href.charAt(0) !== '#') return;
+    var id = href.slice(1);
+    if(!id) return;
+    var el = document.getElementById(id);
+    if(!el) return;
+    e.preventDefault();
+    var y = el.getBoundingClientRect().top + window.scrollY;
+    if(window.scrollY > 2 || y < 20) y = Math.round(y);
+    glideTo(y);
+    if(history.pushState){ try { history.pushState(null, '', href); } catch(err){} }
+  });
+
+  window.addEventListener('resize', function(){ if(running) target = clamp(target, 0, maxScroll()); }, { passive: true });
+  if(reduceMq && reduceMq.addEventListener){
+    reduceMq.addEventListener('change', function(ev){ reduce = ev.matches; if(reduce) stop(); });
+  }
+})();
+</script>
+<script>
+/* primary menu: one cream indicator pill slides and morphs (position + width together) between
+   Home, Lookbook and Contact with a springy overshoot. It follows the section in view: Home at
+   the top, Lookbook from the lookbook down, Contact once the booking section is reached; a click
+   moves it straight away. Geometry is re-measured on resize. Reduced motion: it simply jumps. */
+(function(){
+  'use strict';
+  var nav = document.querySelector('.nav');
+  if(!nav) return;
+  var ind = nav.querySelector('.nav__ind');
+  var pills = Array.prototype.slice.call(nav.querySelectorAll('.pill'));
+  if(!ind || !pills.length) return;
+  var active = 0;
+  var targets = pills.map(function(p){
+    var id = (p.getAttribute('href') || '').slice(1);
+    return id ? document.getElementById(id) : null;
+  });
+  function place(){
+    var p = pills[active];
+    if(!p) return;
+    var nr = nav.getBoundingClientRect(), pr = p.getBoundingClientRect();
+    if(!pr.width) return;
+    ind.style.width = pr.width + 'px';
+    ind.style.height = pr.height + 'px';
+    ind.style.transform = 'translate3d(' + (pr.left - nr.left) + 'px,' + (pr.top - nr.top) + 'px,0)';
+  }
+  function setActive(i){
+    i = Math.max(0, Math.min(pills.length - 1, i));
+    pills.forEach(function(p, j){
+      p.classList.toggle('is-active', j === i);
+      if(j === i) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current');
+    });
+    var changed = i !== active;
+    active = i;
+    place();
+    return changed;
+  }
+  function spy(){
+    var line = window.innerHeight * 0.4, idx = 0;
+    for(var i = 1; i < targets.length; i++){
+      var el = targets[i];
+      if(el && el.getBoundingClientRect().top <= line) idx = i;
+    }
+    if(idx !== active) setActive(idx);
+  }
+  pills.forEach(function(p, i){
+    p.addEventListener('click', function(){ setActive(i); });
+  });
+  var ticking = false;
+  function queue(){ if(ticking) return; ticking = true; window.requestAnimationFrame(function(){ ticking = false; spy(); }); }
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', function(){ place(); queue(); }, { passive: true });
+  window.addEventListener('load', function(){ place(); spy(); });
+
+  place();                                  /* geometry first, while invisible */
+  window.requestAnimationFrame(function(){
+    place();
+    ind.classList.add('is-ready');          /* then fade in and arm the spring transition */
+    spy();
+  });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ place(); spy(); });
+})();
+</script>
+<script>
+/* footer: the signup row and legal links are part of the concept page, so they answer in place
+   instead of navigating. The form never sends anything; it only checks the address and says so. */
+(function(){
+  'use strict';
+  var form = document.getElementById('foot-form');
+  var note = document.getElementById('foot-note');
+  var email = document.getElementById('foot-email');
+  if(form && note){
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var v = (email && email.value || '').replace(/^\s+|\s+$/g, '');
+      if(!v || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){
+        note.textContent = 'That address looks incomplete — try name@example.com.';
+        if(email){ email.focus(); }
+        return;
+      }
+      note.textContent = 'Thanks. This is a concept page, so the list is not wired up yet — nothing was sent.';
+      form.reset();
+    });
+  }
+  Array.prototype.slice.call(document.querySelectorAll('.site-foot [data-legal]')).forEach(function(btn){
+    btn.addEventListener('click', function(){
+      if(!note) return;
+      note.textContent = btn.getAttribute('data-legal') + ': this is a concept page, so there is no ' + btn.getAttribute('data-legal').toLowerCase() + ' document yet.';
+    });
+  });
+})();
+</script>
+<script>
+/* night plates: scroll parallax. Each section's plate shifts vertically as the section crosses
+   the viewport (the --plate-y custom property feeds background-position on the section's
+   ::before), so every scene slides at its own depth behind the text. Reduced motion: the
+   offsets are removed and every plate holds still. */
+(function(){
+  'use strict';
+  var hosts = Array.prototype.slice.call(document.querySelectorAll('.hero, .lookbook, .menu, .book'));
+  if(!hosts.length) return;
+  var reduceMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var ticking = false;
+  function clear(){ hosts.forEach(function(el){ el.style.removeProperty('--plate-y'); }); }
+  function paint(){
+    ticking = false;
+    if(reduceMq && reduceMq.matches){ clear(); return; }
+    var vh = window.innerHeight || 800;
+    hosts.forEach(function(el){
+      var r = el.getBoundingClientRect();
+      if(r.bottom < -160 || r.top > vh + 160) return;             /* only sections near the viewport */
+      var t = (r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2);   /* -1 .. 1 as it crosses the view */
+      t = Math.max(-1, Math.min(1, t));
+      el.style.setProperty('--plate-y', (-t * 44).toFixed(1) + 'px');
+    });
+  }
+  function onScroll(){ if(!ticking){ ticking = true; window.requestAnimationFrame(paint); } }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  if(reduceMq && reduceMq.addEventListener) reduceMq.addEventListener('change', onScroll);
+  paint();
+})();
+</script>
+</body>
+</html>
+
