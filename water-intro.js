@@ -107,6 +107,10 @@
     'uniform float u_t;',
     'uniform float u_open;',
     'uniform float u_alpha;',
+    'uniform float u_rise;',
+    'uniform float u_off;',
+    'uniform float u_hasTex;',
+    'uniform sampler2D u_tex;',
     'uniform vec3 u_deep;',
     'uniform vec3 u_mid;',
     'uniform vec3 u_light;',
@@ -138,29 +142,38 @@
     '  float c1=caustic(w*1.45+vec2(0.0,-t*0.04),t*0.62);',
     '  float c2=caustic(w*2.60-vec2(t*0.03,0.0),t*0.45+3.1);',
     '  float caus=(c1*0.62+c2*0.38)*smoothstep(1.06,0.10,w.y);',
-    '  col+=u_light*caus*0.24;',
-    '  col+=u_accent*caus*0.06;',
+    '  col+=u_light*caus*0.24*u_rise;',
+    '  col+=u_accent*caus*0.06*u_rise;',
     /* the wet surface line at the top */
     '  float ly=0.978+0.006*sin(w.x*11.0+t*1.2)+0.003*sin(w.x*27.0-t*0.9);',
-    '  col+=u_light*smoothstep(0.010,0.0,abs(w.y-ly))*0.22;',
+    '  col+=u_light*smoothstep(0.010,0.0,abs(w.y-ly))*0.22*u_rise;',
     /* a few bubbles drifting up */
     '  vec2 buv=vec2(w.x*20.0,w.y*13.0-t*0.45);',
     '  vec2 gv=fract(buv)-0.5;',
     '  float bub=smoothstep(0.17,0.0,length(gv))*step(0.90,hash(floor(buv)));',
-    '  col+=u_light*bub*0.10;',
+    '  col+=u_light*bub*0.10*u_rise;',
     /* the opening: water parts from the centre, the edges wobble like liquid */
-    '  float wob=(0.030*sin(uv.y*9.0+t*2.6)+0.014*sin(uv.y*19.0-t*3.7))*u_open;',
-    '  float gap=max(-0.08,u_open*1.15-0.08)+wob;',
+    '  float seam=0.070*sin(uv.y*10.5+0.45+t*0.16)+0.030*sin(uv.y*21.0-1.30-t*0.11)+0.013*sin(uv.y*42.0+2.10);',
+    '  float gap=-0.125+u_open*1.34;',
     '  float dx=abs(uv.x-0.5)*2.0;',
-    '  float water=smoothstep(gap-0.035,gap+0.035,dx);',
-    '  float edge=exp(-pow((dx-gap)/0.035,2.0))*u_open;',
-    '  col+=u_light*edge*0.85+u_accent*edge*0.22;',
-    '  gl_FragColor=vec4(col,water*u_alpha);',
+    '  float e=gap+seam;',
+    '  float water=smoothstep(e-0.006,e+0.006,dx);',
+    '  float edge=exp(-pow((dx-e)/0.017,2.0))*clamp(u_open*3.0,0.0,1.0);',
+    '  float side=uv.x<0.5?1.0:-1.0;',
+    '  vec2 tuv=clamp(vec2(uv.x+side*u_off,uv.y),vec2(0.001),vec2(0.999));',
+    '  vec3 door=texture2D(u_tex,tuv).rgb;',
+    '  vec3 lit=door*(0.70+0.45*smoothstep(0.0,0.95,uv.y));',
+    '  lit+=u_light*caus*0.10*u_rise;',
+    '  lit*=1.0-0.50*exp(-pow((e-dx)/0.045,2.0));',
+    '  vec3 fin=mix(col,lit,u_hasTex);',
+    '  fin+=u_light*edge*0.50+u_accent*edge*0.15;',
+    '  gl_FragColor=vec4(fin,water*u_alpha);',
     '}'
   ].join('\n');
 
   /* ---------------------------------------------------------------- canvas */
   var wrap, canvas, gl, prog, uni = {}, mark, big, script, logo = null;
+  var tex = null, texReadyAt = 0;
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
   var fallback = false;
 
@@ -231,12 +244,30 @@
         var loc = gl.getAttribLocation(prog, 'p');
         gl.enableVertexAttribArray(loc);
         gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-        ['u_res', 'u_t', 'u_open', 'u_alpha', 'u_deep', 'u_mid', 'u_light', 'u_accent']
+        ['u_res', 'u_t', 'u_open', 'u_alpha', 'u_rise', 'u_off', 'u_hasTex', 'u_deep', 'u_mid', 'u_light', 'u_accent']
           .forEach(function (n) { uni[n] = gl.getUniformLocation(prog, n); });
         gl.uniform3fv(uni.u_deep, U.deep);
         gl.uniform3fv(uni.u_mid, U.mid);
         gl.uniform3fv(uni.u_light, U.light);
         gl.uniform3fv(uni.u_accent, U.accent);
+        tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([23, 4, 16, 255]));
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.uniform1i(uni.u_tex, 0);
+        var img = new Image();
+        img.onload = function () {
+          try {
+            gl.bindTexture(gl.TEXTURE_2D, tex);
+            gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+            texReadyAt = performance.now();
+          } catch (e) {}
+        };
+        img.src = 'door-plum.jpg';
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
         gl.clearColor(0, 0, 0, 0);
@@ -263,12 +294,12 @@
 
   /* -------------------------------------------------------------- timeline */
   var D = {                              // milliseconds
-    fadeIn: 260,                         // the water arrives
-    logoIn: [60, 620],                   // the studio's logo mark surfaces first
-    markIn: [180, 950],                  // then the wordmark
-    markOut: [1330, 1560],               // and sinks away again
-    open: [1360, 2320],                  // the water parts
-    fadeOut: [2260, 2560]                // the last of it drains
+    rise: [0, 950],                      // the water lights up
+    logoIn: [200, 1000],                 // the studio's logo mark surfaces first
+    markIn: [380, 1400],                 // then the wordmark
+    open: [2400, 4150],                  // the two doors part and slide away (1.75s)
+    markOut: [2380, 2830],               // the mark leaves as the door starts to part
+    fadeOut: [4050, 4450]                // the last of it drains
   };
 
   function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
@@ -279,7 +310,10 @@
 
   function frame(t) {
     lastT = t;
-    var open = easeInOut(span(t, D.open[0], D.open[1])) * 1.18;
+    var open = easeInOut(span(t, D.open[0], D.open[1]));
+    var rise = easeInOut(span(t, D.rise[0], D.rise[1]));
+    var off = open * 0.95;
+    var tmix = texReadyAt ? Math.min(1, Math.max(0, (performance.now() - texReadyAt) / 450)) : 0;
     var out = span(t, D.fadeOut[0], D.fadeOut[1]);
     var alpha = 1 - out;
     var mIn = span(t, D.markIn[0], D.markIn[1]);
@@ -296,6 +330,9 @@
       gl.uniform1f(uni.u_t, t / 1000);
       gl.uniform1f(uni.u_open, open);
       gl.uniform1f(uni.u_alpha, alpha);
+      gl.uniform1f(uni.u_rise, rise);
+      gl.uniform1f(uni.u_off, off);
+      gl.uniform1f(uni.u_hasTex, tmix);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     } else {
       wrap.style.opacity = String(alpha);
