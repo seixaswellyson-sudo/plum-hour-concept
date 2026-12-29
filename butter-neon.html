@@ -36,6 +36,7 @@
   --card-h:calc(var(--card-w) * 4 / 3);
   --gutter:clamp(18px,4vw,56px);
   --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-soft:cubic-bezier(.65,0,.35,1);   /* slow-fast-slow: for the scroll reveals below the hero */
   /* orbit ring geometry: the script sets --ring-y (the ring centre's distance from the hero top)
      so the whole swept envelope of the cards sits just under the script line. */
   --ring-y:58%;
@@ -67,7 +68,7 @@ img{display:block;max-width:100%}
      --plate-lookbook       lookbook  (brick wall + vertical neon tube)
      --plate-menu           services / price menu  (wet asphalt with reflections)
      --plate-book           booking  (salon interior, chair and shelf)
-     --plate-footer         footer  (rain on glass, city bokeh)
+     (the footer carries no photo at all: deep plum, a soft neon glow and grain - see .site-foot)
 
    The plates are loaded straight from their hosted URLs (declared in :root just below); nothing
    is bundled with the page. To move a scene to a new file later, change its url() - one line.
@@ -76,9 +77,12 @@ img{display:block;max-width:100%}
      1. section base colour, a near-black plum (shows while a plate loads);
      2. ::before (z -2): the plate layer, cover-fit and slightly overscanned, drifting slowly on
         a 34-50s alternate loop (background-position y also carries --plate-y, the scroll offset
-        written by the small script at the end of the page);
-     3. ::after  (z -1): the legibility overlay - a plum-black gradient plus a soft radial - so
-        cream type and the photo cards always sit on darkness, whatever the plate shows;
+        written by the small script at the end of the page). The legibility gradients (plum-black
+        vertical + soft radial) ride on top of the photo in this same layer, so cream type and
+        the photo cards always sit on darkness, whatever the plate shows;
+     3. ::after  (z -1): the seam blend - a backdrop-blurred band plus an opaque fade to the page
+        colour (var(--plum)) over the outer 140px at the top and bottom edge of the section, so
+        each scene melts into the next with no visible line (the hero skips its top edge);
      4. content: the wordmark (z 5), tagline (6), top bar (9) and orbit (2 / 3) all paint above
         both pseudo-elements, so the art never covers a letter.
    Reduced motion: no drift and no parallax; each plate holds still under its overlay. */
@@ -89,7 +93,6 @@ img{display:block;max-width:100%}
   --plate-lookbook:url("https://seixaswellyson-sudo.github.io/plum-hour-concept/bg-neon-wall.webp");
   --plate-menu:url("https://seixaswellyson-sudo.github.io/plum-hour-concept/bg-neon-asphalt.webp");
   --plate-book:url("https://seixaswellyson-sudo.github.io/plum-hour-concept/bg-neon-salon.webp");
-  --plate-footer:url("https://seixaswellyson-sudo.github.io/plum-hour-concept/bg-neon-glass.webp");
 }
 
 /* every plate host is a stacking context with a near-black plum fallback behind its plate */
@@ -98,12 +101,18 @@ img{display:block;max-width:100%}
   background-color:#0b0208;
 }
 
-/* the plate layer: cover-fit, overscanned so the drift never shows an edge */
-.hero::before,.lookbook::before,.menu::before,.book::before,.site-foot::before{
+/* the plate layer: cover-fit, overscanned so the drift never shows an edge. The legibility
+   gradients sit on top of the photo inside this same layer, so ::after stays free for the seam
+   blend. */
+.hero::before,.lookbook::before,.menu::before,.book::before{
   content:"";position:absolute;inset:-6% -3%;z-index:-2;pointer-events:none;
-  background-image:var(--plate,linear-gradient(180deg,#1c0616,#0b0208));
-  background-repeat:no-repeat;background-size:cover;
-  background-position:50% calc(50% + var(--plate-y,0px));
+  background-image:
+    linear-gradient(180deg, rgba(9,2,9,.78) 0%, rgba(9,2,9,.5) 34%, rgba(9,2,9,.6) 72%, rgba(9,2,9,.86) 100%),
+    radial-gradient(120% 90% at 50% 42%, rgba(8,2,8,.16) 0%, rgba(8,2,8,.6) 100%),
+    var(--plate,linear-gradient(180deg,#1c0616,#0b0208));
+  background-repeat:no-repeat;
+  background-size:100% 100%,100% 100%,cover;
+  background-position:0 0,0 0,50% calc(50% + var(--plate-y,0px));
   transform:scale(1.05);
   animation:plateDriftA 46s ease-in-out infinite alternate;
   will-change:transform;
@@ -117,7 +126,6 @@ img{display:block;max-width:100%}
 .lookbook::before{--plate:var(--plate-lookbook);animation-name:plateDriftB;animation-duration:38s;animation-delay:-9s}
 .menu::before{--plate:var(--plate-menu);animation-name:plateDriftC;animation-duration:42s;animation-delay:-17s}
 .book::before{--plate:var(--plate-book);animation-name:plateDriftA;animation-duration:50s;animation-delay:-23s;animation-direction:alternate-reverse}
-.site-foot::before{--plate:var(--plate-footer);animation-name:plateDriftB;animation-duration:36s;animation-delay:-6s;animation-direction:alternate-reverse}
 @keyframes plateDriftA{
   0%{transform:translate3d(-2.4%,-1.4%,0) scale(1.06)}
   100%{transform:translate3d(2.6%,1.6%,0) scale(1.12)}
@@ -131,16 +139,24 @@ img{display:block;max-width:100%}
   100%{transform:translate3d(2%,-1.8%,0) scale(1.06)}
 }
 
-/* the legibility overlay: plum-black gradient + soft radial, always between plate and content */
-.hero::after,.lookbook::after,.menu::after,.book::after,.site-foot::after{
+/* seam blend: every photo section ends and begins in the same page colour. ::after carries
+   (a) a backdrop blur of the plate itself, masked so it fades out about 26px past the fade
+   zone, and (b) an opaque gradient in the page colour (var(--plum)) over the outer 140px at
+   the top and bottom edge. Adjacent sections therefore meet on the same solid plum, with the
+   photo detail melting out ahead of them - no straight cut and no visible line. The hero skips
+   its top edge because the page starts there; the footer has no photo and no seam layer. */
+.hero::after,.lookbook::after,.menu::after,.book::after{
   content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  --fade-t:140px;--fade-b:140px;
   background:
-    linear-gradient(180deg, rgba(9,2,9,.78) 0%, rgba(9,2,9,.5) 34%, rgba(9,2,9,.6) 72%, rgba(9,2,9,.86) 100%),
-    radial-gradient(120% 90% at 50% 42%, rgba(8,2,8,.16) 0%, rgba(8,2,8,.6) 100%);
+    linear-gradient(180deg, var(--plum) 0%, rgba(23,4,16,0) var(--fade-t)),
+    linear-gradient(0deg, var(--plum) 0%, rgba(23,4,16,0) var(--fade-b));
+  -webkit-backdrop-filter:blur(20px);
+  backdrop-filter:blur(20px);
+  -webkit-mask-image:linear-gradient(180deg, #000 0, #000 var(--fade-t), transparent calc(var(--fade-t) + 26px), transparent calc(100% - var(--fade-b) - 26px), #000 calc(100% - var(--fade-b)), #000 100%);
+  mask-image:linear-gradient(180deg, #000 0, #000 var(--fade-t), transparent calc(var(--fade-t) + 26px), transparent calc(100% - var(--fade-b) - 26px), #000 calc(100% - var(--fade-b)), #000 100%);
 }
-.site-foot::after{
-  background:linear-gradient(180deg, rgba(9,2,9,.74) 0%, rgba(9,2,9,.82) 100%);
-}
+.hero::after{--fade-t:0px;--fade-b:140px}   /* no seam above the hero: the page starts there */
 h1,h2,h3,p,figure,ul{margin:0}
 ul{padding:0;list-style:none}
 a{color:inherit}
@@ -357,12 +373,30 @@ main{display:block}
 .band{padding:clamp(72px,11vw,140px) var(--gutter)}
 .wrap{width:min(100%,1180px);margin-inline:auto}
 
-/* scroll reveals: hidden only when JS is on (and motion is allowed), shown again by the IO */
+/* scroll reveals, everything below the hero. Hidden only when JS is on (and motion is
+   allowed); shown once when the block scrolls into view, with slow-fast-slow easing:
+     - body copy, list rows and pills: fade up 24px (0.8s), 70ms stagger set by the script;
+     - gallery images: the tile fades while its frame settles from 1.06 to 1 over 900ms;
+     - buttons / CTAs (.chips, .menu__foot): the same fade-up, always queued after the copy;
+     - headings have their own line masks (below): each line rises out of its own mask. */
 .js [data-reveal]{
   opacity:0;transform:translateY(24px);
-  transition:opacity .6s ease,transform .6s ease;
+  transition:opacity .8s var(--ease-soft),transform .8s var(--ease-soft);
+  transition-delay:var(--d,0ms);
 }
 .js [data-reveal].is-in{opacity:1;transform:none}
+/* gallery tiles: the tile only fades; the image inside settles from 1.06 scale to 1 */
+.js .tile[data-reveal]{transform:none;transition:opacity .8s var(--ease-soft) var(--d,0ms)}
+.js .tile[data-reveal] .tile__frame{transform:scale(1.06);transition:transform .9s var(--ease-soft) var(--d,0ms)}
+.js .tile[data-reveal].is-in .tile__frame{transform:scale(1)}
+/* headings (JS wraps every line in .hmask > .hline): each line rises out of its own mask */
+.js .hl .hmask{display:block;overflow:hidden;padding:.1em 0 .16em;margin:-.1em 0 -.16em}
+.js .hl .hline{
+  display:block;transform:translateY(135%);
+  transition:transform 1.05s var(--ease-soft);transition-delay:var(--d,0ms);
+  will-change:transform;
+}
+.js .hl.is-in .hline{transform:none}
 
 .sec-head{display:flex;flex-direction:column;gap:14px;margin-bottom:clamp(28px,4.4vw,52px)}
 .sec-head h2{
@@ -480,7 +514,7 @@ main{display:block}
 .book__alt a:hover{text-decoration-color:var(--cream)}
 
 .site-foot{
-  background-color:#0b0311;          /* the scene behind the footer is --plate-footer */
+  background-color:#12040f;          /* the footer carries no photo (see .site-foot::before) */
   display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;
   padding:22px var(--gutter) calc(22px + env(safe-area-inset-bottom,0px));
   border-top:1px solid var(--line);
@@ -488,6 +522,18 @@ main{display:block}
 }
 .site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;text-decoration:none;color:var(--cream-70)}
 .site-foot a:hover{color:var(--cream)}
+/* footer background: a deep plum field with a soft pink/violet neon glow and fine film grain
+   (inline SVG noise), matching the palette - no photo, and nothing to animate. */
+.site-foot::before{
+  content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .96 0 0 0 0 .78 0 0 0 0 .88 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.5'/%3E%3C/svg%3E"),
+    radial-gradient(38% 150% at 16% 50%, rgba(255,62,164,.30) 0%, rgba(255,62,164,0) 70%),
+    radial-gradient(34% 140% at 84% 45%, rgba(140,86,255,.24) 0%, rgba(140,86,255,0) 72%),
+    linear-gradient(180deg, var(--plum) 0%, #180614 46%, #0f030d 100%);
+  background-repeat:repeat,no-repeat,no-repeat,no-repeat;
+  background-size:180px 180px,100% 100%,100% 100%,100% 100%;
+}
 
 /* ---------- responsive ---------- */
 @media (max-width:860px){
@@ -544,9 +590,9 @@ main{display:block}
   .stage{will-change:auto}
   .stage__fallback{transition:none}
   .orbit-world{will-change:auto}
-  .hero::before,.lookbook::before,.menu::before,.book::before,.site-foot::before{animation:none;will-change:auto;transform:scale(1.04)}
+  .hero::before,.lookbook::before,.menu::before,.book::before{animation:none;will-change:auto;transform:scale(1.04)}
   .marquee__track{animation:none;will-change:auto}
-  .js [data-reveal]{opacity:1 !important;transform:none !important;transition:none !important}
+  .js [data-reveal],.js .hline,.js .tile__frame{opacity:1 !important;transform:none !important;transition:none !important}
   *,*::before,*::after{
     animation-duration:.01ms !important;animation-iteration-count:1 !important;
     transition-duration:.01ms !important;scroll-behavior:auto !important;
@@ -621,7 +667,7 @@ main{display:block}
     <div class="wrap">
       <div class="sec-head sec-head--row">
         <h2 id="lookbook-title" data-reveal>Lookbook <span class="script">after dark</span></h2>
-        <div class="chips" role="group" aria-label="Filter looks by finish">
+        <div class="chips" role="group" aria-label="Filter looks by finish" data-reveal data-reveal-last>
           <button class="chip" type="button" data-filter="all" aria-pressed="true">All <sup>05</sup></button>
           <button class="chip" type="button" data-filter="chrome" aria-pressed="false">Chrome <sup>02</sup></button>
           <button class="chip" type="button" data-filter="milk" aria-pressed="false">Milk <sup>01</sup></button>
@@ -718,7 +764,7 @@ main{display:block}
           <p class="dish__desc">Careful soak-off of your current set, a tidy-up and a clean base for whatever comes next.</p>
         </li>
       </ol>
-      <div class="menu__foot">
+      <div class="menu__foot" data-reveal data-reveal-last>
         <a class="menu__more" href="#book">Book a chair</a>
       </div>
     </div>
