@@ -139,24 +139,21 @@ img{display:block;max-width:100%}
   100%{transform:translate3d(2%,-1.8%,0) scale(1.06)}
 }
 
-/* seam blend: every photo section ends and begins in the same page colour. ::after carries
-   (a) a backdrop blur of the plate itself, masked so it fades out about 26px past the fade
-   zone, and (b) an opaque gradient in the page colour (var(--plum)) over the outer 140px at
-   the top and bottom edge. Adjacent sections therefore meet on the same solid plum, with the
-   photo detail melting out ahead of them - no straight cut and no visible line. The hero skips
-   its top edge because the page starts there; the footer has no photo and no seam layer. */
-.hero::after,.lookbook::after,.menu::after,.book::after{
+/* seam blend: every scene ends and begins in the same page colour. ::after is a clean opaque
+   gradient in var(--plum) over the outer 140px of the top and bottom edge (no blur, no mask,
+   nothing that can smear the photo): the plate simply dissolves into solid plum, and the next
+   section starts from that same solid plum, so no straight cut or line shows. The hero skips
+   its top edge because the page starts there; the footer has no photo but uses the same blend
+   at its top edge, so the booking scene melts into it. */
+.hero::after,.lookbook::after,.menu::after,.book::after,.site-foot::after{
   content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   --fade-t:140px;--fade-b:140px;
   background:
     linear-gradient(180deg, var(--plum) 0%, rgba(23,4,16,0) var(--fade-t)),
     linear-gradient(0deg, var(--plum) 0%, rgba(23,4,16,0) var(--fade-b));
-  -webkit-backdrop-filter:blur(20px);
-  backdrop-filter:blur(20px);
-  -webkit-mask-image:linear-gradient(180deg, #000 0, #000 var(--fade-t), transparent calc(var(--fade-t) + 26px), transparent calc(100% - var(--fade-b) - 26px), #000 calc(100% - var(--fade-b)), #000 100%);
-  mask-image:linear-gradient(180deg, #000 0, #000 var(--fade-t), transparent calc(var(--fade-t) + 26px), transparent calc(100% - var(--fade-b) - 26px), #000 calc(100% - var(--fade-b)), #000 100%);
 }
-.hero::after{--fade-t:0px;--fade-b:140px}   /* no seam above the hero: the page starts there */
+.hero::after{--fade-t:0px;--fade-b:140px}        /* no seam above the hero: the page starts there */
+.site-foot::after{--fade-t:140px;--fade-b:0px}   /* footer: only the incoming seam at its top */
 h1,h2,h3,p,figure,ul{margin:0}
 ul{padding:0;list-style:none}
 a{color:inherit}
@@ -213,18 +210,38 @@ a{color:inherit}
 .mark:hover .mark__dots i{border-color:#fff}
 .mark:hover .mark__dots i.is-on{background:#fff}
 
-/* pill links */
-.nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+/* pill links: Home / Lookbook / Contact, 44px tall. Without JS these are three static pills
+   with the active one filled. With JS a single cream indicator pill sits underneath them and
+   slides + morphs (position and width together) to the active link with a springy overshoot,
+   driven by scroll position and clicks (see the nav script at the end of the page). */
+.nav{position:relative;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .pill{
+  position:relative;z-index:1;
   display:inline-flex;align-items:center;justify-content:center;
   height:44px;padding:0 18px;
-  border:1px solid var(--line-strong);border-radius:999px;
+  border:1px solid var(--line-strong);border-radius:999px;background:transparent;
   font:500 .75rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;
   color:var(--cream);text-decoration:none;white-space:nowrap;
   transition:background-color .25s ease,color .25s ease,border-color .25s ease,transform .25s var(--ease-out);
 }
 .pill:hover{background:var(--cream);color:var(--plum);border-color:var(--cream)}
 .pill:active{transform:scale(.97)}
+.pill.is-active{background:var(--cream);color:var(--plum);border-color:var(--cream)}
+.pill.is-active:hover{background:var(--cream);color:var(--plum)}
+.nav__ind{
+  display:none;position:absolute;left:0;top:0;z-index:0;pointer-events:none;
+  width:0;height:0;border-radius:999px;
+  background:var(--cream);border:1px solid var(--cream);
+  opacity:0;will-change:transform,width,height;
+}
+.js .nav__ind{display:block}
+.js .nav__ind.is-ready{
+  opacity:1;
+  transition:transform .62s cubic-bezier(.3,1.42,.42,1),width .62s cubic-bezier(.3,1.42,.42,1),height .62s cubic-bezier(.3,1.42,.42,1),opacity .18s ease;
+}
+.js .pill{background:transparent}
+.js .pill.is-active{background:transparent;color:var(--plum);border-color:transparent}
+.js .pill.is-active:hover{background:transparent;color:var(--plum);border-color:transparent}
 
 /* lockup */
 .hero__main{
@@ -325,13 +342,13 @@ a{color:inherit}
 .orbit-card.is-near{opacity:.95}   /* near side of the ring, in front of the sphere */
 .orbit-card img{width:100%;height:100%;object-fit:cover}
 
-/* marquee strip, flush under the hero: pink uppercase on plum, scrolling right to left every 18s */
+/* marquee strip, between the hero and the lookbook: pink uppercase on a dark plum band, scrolling
+   right to left every 18s. The band fades to the page colour (var(--plum)) at its top and bottom
+   edge, so it melts into the hero above and the lookbook below without a hard line or border. */
 .marquee{
   position:relative;z-index:1;
   overflow:hidden;
-  background:#0a0207;                 /* thin dark strip between the hero and lookbook scenes */
-  border-top:1px solid var(--line);
-  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg, var(--plum) 0%, #0a0207 30%, #0a0207 70%, var(--plum) 100%);
   color:var(--pink);
   -webkit-user-select:none;user-select:none;
 }
@@ -513,39 +530,111 @@ main{display:block}
 }
 .book__alt a:hover{text-decoration-color:var(--cream)}
 
+/* ---------- footer: the closing scene, no photo ----------
+   Deep plum field, a large soft pink neon glow bleeding up from the bottom edge (brightest below
+   the text block), a violet echo on the right, a radial vignette, a shade over the text zone so
+   the type sits on dark plum, and fine film grain. The top edge uses the shared seam layer
+   (.site-foot::after) so the booking scene melts into the footer with no line. Content: brand
+   column, Explore links, hours, a small signup row with a button, and a bottom bar with legal
+   links and Back to top. Nothing here animates. */
 .site-foot{
-  background-color:#12040f;          /* the closing scene: no photo, see .site-foot::before / ::after */
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;
-  padding:clamp(76px,13vh,136px) var(--gutter) calc(clamp(56px,10vh,104px) + env(safe-area-inset-bottom,0px));
+  background-color:#12040f;
   color:var(--cream);font-size:1rem;
+  padding:clamp(92px,14vh,150px) var(--gutter) calc(clamp(28px,5vh,48px) + env(safe-area-inset-bottom,0px));
 }
-.site-foot span{letter-spacing:.04em;color:var(--cream)}
-.site-foot a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;text-decoration:none;color:var(--cream);letter-spacing:.04em}
-.site-foot a:hover{color:#fff}
-/* footer closing scene, no photo: a deep plum field that lifts toward the bottom edge, where a
-   large soft pink neon glow bleeds up into the page plus a cooler violet echo on the right, all
-   under fine film grain (inline SVG noise). Nothing here animates. */
+.site-foot .wrap{position:relative}
+.site-foot__top{
+  display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.72fr) minmax(0,.9fr) minmax(0,1.5fr);
+  gap:clamp(28px,4vw,56px);
+  padding-bottom:clamp(36px,6vh,64px);
+}
+.site-foot__brand{min-width:0}
+.site-foot__brand .mark{margin-left:-6px}
+.site-foot__name{
+  margin-top:12px;font-family:var(--display);font-weight:400;
+  font-size:clamp(1.65rem,2.6vw,2.15rem);line-height:.95;letter-spacing:.02em;text-transform:uppercase;color:#fff;
+}
+.site-foot__line{margin-top:12px;max-width:30ch;color:var(--cream-70);font-size:.95rem;line-height:1.6}
+.site-foot__h{
+  font:600 .72rem/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;
+  color:var(--cream-70);margin-bottom:10px;
+}
+.site-foot__col ul{display:flex;flex-direction:column}
+.site-foot__col li{color:var(--cream-70);font-size:.95rem;line-height:1.55}
+.site-foot__col a,
+.site-foot__hours li{
+  display:inline-flex;align-items:center;min-height:44px;padding:0 2px;
+  color:#fff;letter-spacing:.02em;text-decoration:none;text-shadow:0 1px 14px rgba(8,1,7,.65);
+}
+.site-foot__col a:hover,
+.site-foot__top-link:hover{text-decoration:underline;text-underline-offset:5px}
+.site-foot__hours li{display:flex;gap:10px;align-items:baseline;justify-content:flex-start;color:var(--cream-70);text-shadow:none;min-height:36px}
+.site-foot__hours li b{font-weight:500;color:#fff;min-width:5.6em}
+.site-foot__signup{min-width:0}
+.site-foot__signup p{margin-top:2px;max-width:36ch;color:var(--cream-70);font-size:.95rem;line-height:1.6}
+.foot-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.foot-form input{
+  flex:1 1 190px;min-width:0;height:46px;padding:0 18px;
+  border:1px solid var(--line-strong);border-radius:999px;
+  background:rgba(15,3,12,.62);color:#fff;font:400 .95rem/1 var(--sans);
+  transition:border-color .25s ease,background-color .25s ease;
+}
+.foot-form input::placeholder{color:var(--cream-mute)}
+.foot-form input:focus{outline:none;border-color:#fff;background:rgba(15,3,12,.82)}
+.foot-form input:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+.foot-form button{
+  flex:none;height:46px;padding:0 24px;border:1px solid var(--cream);border-radius:999px;
+  background:var(--cream);color:var(--plum);cursor:pointer;
+  font:600 .75rem/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;
+  transition:background-color .25s ease,transform .25s var(--ease-out);
+}
+.foot-form button:hover{background:#fff}
+.foot-form button:active{transform:scale(.97)}
+.foot-form__note{margin-top:10px;min-height:1.5em;font-size:.875rem;line-height:1.5;color:var(--cream-70)}
+.site-foot__bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;
+  padding-top:18px;border-top:1px solid rgba(244,234,225,.16);
+  color:var(--cream-70);font-size:.875rem;letter-spacing:.02em;
+}
+.site-foot__legal{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px}
+.site-foot__legal button,
+.site-foot__top-link{
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 8px;
+  color:#fff;text-decoration:none;letter-spacing:.04em;text-shadow:0 1px 14px rgba(8,1,7,.65);
+}
+.site-foot__legal button{
+  appearance:none;-webkit-appearance:none;border:0;background:none;cursor:pointer;
+  font:inherit;font-size:.875rem;letter-spacing:.04em;
+}
+.site-foot__legal button:hover{text-decoration:underline;text-underline-offset:5px}
+.site-foot__top-link{padding-right:2px}
+.site-foot__top-link i{font-style:normal;display:inline-block;transition:transform .3s var(--ease-out)}
+.site-foot__top-link:hover i{transform:translateY(-3px)}
+
+/* footer background layers, back to front inside ::before (z -2): vignette, text-zone shade,
+   fine grain (inline SVG noise), the pink glow rising from the bottom edge, magenta and violet
+   echoes, and the base plum-to-wine gradient. The glow is centred below the bottom edge
+   (y 128%) so its brightest part stays under the text block; the shade keeps the top dark. */
 .site-foot::before{
   content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
   background-image:
+    radial-gradient(122% 102% at 50% 100%, rgba(8,1,7,0) 46%, rgba(8,1,7,.52) 84%, rgba(6,1,6,.9) 100%),
+    linear-gradient(180deg, rgba(23,4,16,.96) 0%, rgba(23,4,16,.86) 36%, rgba(23,4,16,.46) 60%, rgba(23,4,16,0) 80%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .96 0 0 0 0 .78 0 0 0 0 .88 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.55'/%3E%3C/svg%3E"),
-    radial-gradient(62% 150% at 50% 112%, rgba(255,74,168,.62) 0%, rgba(255,70,164,.30) 34%, rgba(255,66,160,.10) 58%, rgba(255,66,160,0) 78%),
-    radial-gradient(44% 120% at 88% 96%, rgba(150,92,255,.34) 0%, rgba(150,92,255,0) 70%),
-    radial-gradient(40% 110% at 10% 100%, rgba(255,96,120,.20) 0%, rgba(255,96,120,0) 72%),
-    linear-gradient(180deg, var(--plum) 0%, #1b0617 38%, #280a21 70%, #3a0e2f 100%);
-  background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat;
-  background-size:180px 180px,100% 100%,100% 100%,100% 100%,100% 100%;
-}
-/* footer vignette + soft top blend: corners fall to plum-black while the glow stays brightest at
-   the bottom centre; the first 90px fade to the page colour so the booking scene above blends in */
-.site-foot::after{
-  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:
-    linear-gradient(180deg, var(--plum) 0%, rgba(23,4,16,0) 90px),
-    radial-gradient(115% 130% at 50% 58%, rgba(8,1,7,0) 34%, rgba(8,1,7,.42) 72%, rgba(6,1,6,.82) 100%);
+    radial-gradient(56% 96% at 50% 128%, rgba(255,80,172,.84) 0%, rgba(255,72,164,.46) 34%, rgba(255,66,160,.15) 58%, rgba(255,66,160,0) 78%),
+    radial-gradient(38% 86% at 86% 122%, rgba(150,92,255,.46) 0%, rgba(150,92,255,0) 72%),
+    radial-gradient(34% 82% at 12% 122%, rgba(255,96,120,.26) 0%, rgba(255,96,120,0) 74%),
+    linear-gradient(180deg, var(--plum) 0%, #17050f 40%, #1e0718 72%, #2c0a24 100%);
+  background-repeat:no-repeat,no-repeat,repeat,no-repeat,no-repeat,no-repeat,no-repeat;
+  background-size:100% 100%,100% 100%,180px 180px,100% 100%,100% 100%,100% 100%,100% 100%;
 }
 
 /* ---------- responsive ---------- */
+@media (max-width:1000px){
+  .site-foot__top{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px clamp(24px,5vw,56px)}
+  .site-foot__brand{grid-column:1 / -1}
+  .site-foot__signup{grid-column:1 / -1}
+}
 @media (max-width:860px){
   .menu__cols{grid-template-columns:minmax(0,1fr)}
   .menu__aside{position:static}
@@ -555,6 +644,9 @@ main{display:block}
 }
 
 @media (max-width:600px){
+  .site-foot__top{grid-template-columns:minmax(0,1fr);gap:28px}
+  .site-foot__bar{gap:2px 16px}
+  .site-foot__legal{margin-left:-8px}
   .hero{padding-top:max(12px,env(safe-area-inset-top,0px))}
   .hero__top{gap:8px 12px}
   .nav{flex:1 1 100%;justify-content:space-between;gap:6px}
@@ -603,6 +695,7 @@ main{display:block}
   .hero::before,.lookbook::before,.menu::before,.book::before{animation:none;will-change:auto;transform:scale(1.04)}
   .marquee__track{animation:none;will-change:auto}
   .js [data-reveal],.js .hline,.js .tile__frame{opacity:1 !important;transform:none !important;transition:none !important}
+  .js .nav__ind{transition:none !important}
   *,*::before,*::after{
     animation-duration:.01ms !important;animation-iteration-count:1 !important;
     transition-duration:.01ms !important;scroll-behavior:auto !important;
@@ -626,7 +719,8 @@ main{display:block}
       <span class="mark__dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i></span>
     </a>
     <nav class="nav" aria-label="Primary">
-      <a class="pill" href="#top">Home</a>
+      <span class="nav__ind" aria-hidden="true"></span>
+      <a class="pill is-active" href="#top" aria-current="true">Home</a>
       <a class="pill" href="#lookbook">Lookbook</a>
       <a class="pill" href="#book">Contact</a>
     </nav>
@@ -792,9 +886,52 @@ main{display:block}
   </section>
 </main>
 
-<footer class="site-foot">
-  <span>Plum After Hours — nail studio concept</span>
-  <a href="#top">Back to top</a>
+<footer class="site-foot" aria-label="Site footer">
+  <div class="wrap">
+    <div class="site-foot__top">
+      <div class="site-foot__brand">
+        <a class="mark" href="#top" aria-label="Plum After Hours, back to the top">
+          <span class="mark__dots" aria-hidden="true"><i class="is-on"></i><i></i><i></i></span>
+        </a>
+        <p class="site-foot__name">Plum After Hours</p>
+        <p class="site-foot__line">A nail studio that opens at six and closes when the light does.</p>
+      </div>
+      <nav class="site-foot__col" aria-label="Explore">
+        <h2 class="site-foot__h">Explore</h2>
+        <ul>
+          <li><a href="#lookbook">Lookbook</a></li>
+          <li><a href="#menu">Price menu</a></li>
+          <li><a href="#book">Book a chair</a></li>
+        </ul>
+      </nav>
+      <div class="site-foot__col">
+        <h2 class="site-foot__h">Hours</h2>
+        <ul class="site-foot__hours">
+          <li><b>Tue – Sat</b><span>6pm – late</span></li>
+          <li><b>Sun – Mon</b><span>closed</span></li>
+        </ul>
+      </div>
+      <div class="site-foot__signup">
+        <h2 class="site-foot__h">After-hours list</h2>
+        <p>One short note a month: new sets, late slots, nothing else.</p>
+        <form class="foot-form" id="foot-form" novalidate>
+          <label class="sr" for="foot-email">Email address</label>
+          <input id="foot-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@afterhours.studio" required>
+          <button type="submit">Join the list</button>
+        </form>
+        <p class="foot-form__note" id="foot-note" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="site-foot__bar">
+      <span>Plum After Hours — nail studio concept</span>
+      <ul class="site-foot__legal" aria-label="Legal">
+        <li><button type="button" data-legal="Privacy">Privacy</button></li>
+        <li><button type="button" data-legal="Terms">Terms</button></li>
+        <li><button type="button" data-legal="Accessibility">Accessibility</button></li>
+      </ul>
+      <a class="site-foot__top-link" href="#top">Back to top <i aria-hidden="true">↑</i></a>
+    </div>
+  </div>
 </footer>
 
 <script>
@@ -1425,6 +1562,231 @@ function start(THREE) {
   window.addEventListener('load', queueLayout);
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(queueLayout);
   play();
+})();
+</script>
+<script>
+/* smooth inertia scrolling: wheel and touch move a target position, and a rAF loop eases the
+   real page scroll toward it (exponential glide, like Lenis), so the whole page - pins, reveals,
+   parallax, ring - glides instead of jumping. No packages. Native scrollbars, keyboard and
+   programmatic scroll still work: any scroll the loop did not write re-syncs the target.
+   Reduced motion: nothing is intercepted, the browser scrolls natively. */
+(function(){
+  'use strict';
+  var reduceMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var reduce = !!(reduceMq && reduceMq.matches);
+  var EASE = 6.2;                 /* per-second lerp rate: ~0.1 per frame at 60fps */
+  var current = window.scrollY || 0;
+  var target = current;
+  var running = false, raf = null, lastT = 0, lastWritten = NaN;
+
+  function maxScroll(){
+    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  }
+  function clamp(v, lo, hi){ return v < lo ? lo : (v > hi ? hi : v); }
+  function write(y){
+    try { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); }
+    catch(err){ window.scrollTo(0, y); }
+    lastWritten = window.scrollY;
+  }
+  function tick(now){
+    var dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 0.016;
+    lastT = now;
+    var diff = target - current;
+    if(Math.abs(diff) < 0.35){ current = target; write(current); running = false; raf = null; lastT = 0; return; }
+    current += diff * (1 - Math.exp(-EASE * dt));
+    if(Math.abs(target - current) < 0.35) current = target;
+    write(current);
+    raf = window.requestAnimationFrame(tick);
+  }
+  function kick(){
+    if(reduce) return;
+    if(running) return;
+    /* resync with wherever the page actually is (native jumps, scrollbar drags) before gliding */
+    current = window.scrollY;
+    if(Math.abs(current - target) > 4000) target = current;
+    running = true; lastT = 0;
+    raf = window.requestAnimationFrame(tick);
+  }
+  function stop(){
+    if(raf !== null) window.cancelAnimationFrame(raf);
+    raf = null; running = false; lastT = 0;
+    current = target = window.scrollY;
+  }
+  function glideTo(y){ target = clamp(y, 0, maxScroll()); current = window.scrollY; kick(); }
+
+  /* a scroll we did not write (keyboard, scrollbar, find-in-page) takes over the target */
+  window.addEventListener('scroll', function(){
+    if(!running) return;
+    var y = window.scrollY;
+    if(Math.abs(y - lastWritten) > 2){ current = target = y; }
+  }, { passive: true });
+
+  /* wheel: accumulate into the target; the loop eases toward it */
+  window.addEventListener('wheel', function(e){
+    if(reduce || e.ctrlKey) return;                    /* ctrl+wheel is pinch zoom: leave it */
+    if(e.target && e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
+    var d = e.deltaY;
+    if(e.deltaMode === 1) d *= 16; else if(e.deltaMode === 2) d *= window.innerHeight;
+    if(!d) return;
+    e.preventDefault();
+    var base = running ? target : window.scrollY;
+    target = clamp(base + d, 0, maxScroll());
+    current = window.scrollY;
+    if(!running){ running = true; lastT = 0; raf = window.requestAnimationFrame(tick); }
+  }, { passive: false });
+
+  /* touch: one finger drags the target; on release the flick velocity keeps it gliding */
+  var tId = null, tStartY = 0, tStartTarget = 0, tLastY = 0, tLastT = 0, tVel = 0, tActive = false;
+  function isField(el){ return !!(el && el.closest && el.closest('input,textarea,select,[contenteditable]')); }
+  window.addEventListener('touchstart', function(e){
+    if(reduce || e.touches.length !== 1 || isField(e.target)) return;
+    tActive = true; tId = e.touches[0].identifier;
+    tStartY = tLastY = e.touches[0].clientY;
+    tStartTarget = running ? target : window.scrollY;
+    tLastT = e.timeStamp || performance.now(); tVel = 0;
+  }, { passive: true });
+  window.addEventListener('touchmove', function(e){
+    if(!tActive || reduce) return;
+    var t = null;
+    for(var i = 0; i < e.touches.length; i++) if(e.touches[i].identifier === tId) t = e.touches[i];
+    if(!t) return;
+    e.preventDefault();
+    var now = e.timeStamp || performance.now();
+    var dy = tLastY - t.clientY, dt = Math.max(8, now - tLastT) / 1000;
+    tVel = tVel * 0.55 + (dy / dt) * 0.45;
+    tLastY = t.clientY; tLastT = now;
+    target = clamp(tStartTarget + (tStartY - t.clientY), 0, maxScroll());
+    current = window.scrollY;
+    if(!running){ running = true; lastT = 0; raf = window.requestAnimationFrame(tick); }
+  }, { passive: false });
+  function touchEnd(e){
+    if(!tActive) return;
+    tActive = false;
+    if(reduce) return;
+    var now = performance.now();
+    if(now - tLastT < 90){
+      var extra = clamp(tVel * 0.24, -1400, 1400);
+      target = clamp(target + extra, 0, maxScroll());
+    }
+    if(!running && target !== window.scrollY){ current = window.scrollY; running = true; lastT = 0; raf = window.requestAnimationFrame(tick); }
+  }
+  window.addEventListener('touchend', touchEnd, { passive: true });
+  window.addEventListener('touchcancel', touchEnd, { passive: true });
+
+  /* in-page anchors glide instead of jumping */
+  document.addEventListener('click', function(e){
+    if(reduce || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if(!a) return;
+    var href = a.getAttribute('href');
+    if(!href || href.charAt(0) !== '#') return;
+    var id = href.slice(1);
+    if(!id) return;
+    var el = document.getElementById(id);
+    if(!el) return;
+    e.preventDefault();
+    var y = el.getBoundingClientRect().top + window.scrollY;
+    if(window.scrollY > 2 || y < 20) y = Math.round(y);
+    glideTo(y);
+    if(history.pushState){ try { history.pushState(null, '', href); } catch(err){} }
+  });
+
+  window.addEventListener('resize', function(){ if(running) target = clamp(target, 0, maxScroll()); }, { passive: true });
+  if(reduceMq && reduceMq.addEventListener){
+    reduceMq.addEventListener('change', function(ev){ reduce = ev.matches; if(reduce) stop(); });
+  }
+})();
+</script>
+<script>
+/* primary menu: one cream indicator pill slides and morphs (position + width together) between
+   Home, Lookbook and Contact with a springy overshoot. It follows the section in view: Home at
+   the top, Lookbook from the lookbook down, Contact once the booking section is reached; a click
+   moves it straight away. Geometry is re-measured on resize. Reduced motion: it simply jumps. */
+(function(){
+  'use strict';
+  var nav = document.querySelector('.nav');
+  if(!nav) return;
+  var ind = nav.querySelector('.nav__ind');
+  var pills = Array.prototype.slice.call(nav.querySelectorAll('.pill'));
+  if(!ind || !pills.length) return;
+  var active = 0;
+  var targets = pills.map(function(p){
+    var id = (p.getAttribute('href') || '').slice(1);
+    return id ? document.getElementById(id) : null;
+  });
+  function place(){
+    var p = pills[active];
+    if(!p) return;
+    var nr = nav.getBoundingClientRect(), pr = p.getBoundingClientRect();
+    if(!pr.width) return;
+    ind.style.width = pr.width + 'px';
+    ind.style.height = pr.height + 'px';
+    ind.style.transform = 'translate3d(' + (pr.left - nr.left) + 'px,' + (pr.top - nr.top) + 'px,0)';
+  }
+  function setActive(i){
+    i = Math.max(0, Math.min(pills.length - 1, i));
+    pills.forEach(function(p, j){
+      p.classList.toggle('is-active', j === i);
+      if(j === i) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current');
+    });
+    var changed = i !== active;
+    active = i;
+    place();
+    return changed;
+  }
+  function spy(){
+    var line = window.innerHeight * 0.4, idx = 0;
+    for(var i = 1; i < targets.length; i++){
+      var el = targets[i];
+      if(el && el.getBoundingClientRect().top <= line) idx = i;
+    }
+    if(idx !== active) setActive(idx);
+  }
+  pills.forEach(function(p, i){
+    p.addEventListener('click', function(){ setActive(i); });
+  });
+  var ticking = false;
+  function queue(){ if(ticking) return; ticking = true; window.requestAnimationFrame(function(){ ticking = false; spy(); }); }
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', function(){ place(); queue(); }, { passive: true });
+  window.addEventListener('load', function(){ place(); spy(); });
+
+  place();                                  /* geometry first, while invisible */
+  window.requestAnimationFrame(function(){
+    place();
+    ind.classList.add('is-ready');          /* then fade in and arm the spring transition */
+    spy();
+  });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ place(); spy(); });
+})();
+</script>
+<script>
+/* footer: the signup row and legal links are part of the concept page, so they answer in place
+   instead of navigating. The form never sends anything; it only checks the address and says so. */
+(function(){
+  'use strict';
+  var form = document.getElementById('foot-form');
+  var note = document.getElementById('foot-note');
+  var email = document.getElementById('foot-email');
+  if(form && note){
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var v = (email && email.value || '').replace(/^\s+|\s+$/g, '');
+      if(!v || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){
+        note.textContent = 'That address looks incomplete — try name@example.com.';
+        if(email){ email.focus(); }
+        return;
+      }
+      note.textContent = 'Thanks. This is a concept page, so the list is not wired up yet — nothing was sent.';
+      form.reset();
+    });
+  }
+  Array.prototype.slice.call(document.querySelectorAll('.site-foot [data-legal]')).forEach(function(btn){
+    btn.addEventListener('click', function(){
+      if(!note) return;
+      note.textContent = btn.getAttribute('data-legal') + ': this is a concept page, so there is no ' + btn.getAttribute('data-legal').toLowerCase() + ' document yet.';
+    });
+  });
 })();
 </script>
 <script>
