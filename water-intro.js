@@ -153,20 +153,25 @@
     '  float bub=smoothstep(0.17,0.0,length(gv))*step(0.90,hash(floor(buv)));',
     '  col+=u_light*bub*0.10*u_rise;',
     /* the opening: water parts from the centre, the edges wobble like liquid */
-    '  float seam=0.070*sin(uv.y*10.5+0.45+t*0.16)+0.030*sin(uv.y*21.0-1.30-t*0.11)+0.013*sin(uv.y*42.0+2.10);',
-    '  float gap=-0.125+u_open*1.34;',
-    '  float dx=abs(uv.x-0.5)*2.0;',
-    '  float e=gap+seam;',
-    '  float water=smoothstep(e-0.006,e+0.006,dx);',
-    '  float edge=exp(-pow((dx-e)/0.017,2.0))*clamp(u_open*3.0,0.0,1.0);',
-    '  float side=uv.x<0.5?1.0:-1.0;',
-    '  vec2 tuv=clamp(vec2(uv.x+side*u_off,uv.y),vec2(0.001),vec2(0.999));',
-    '  vec3 door=texture2D(u_tex,tuv).rgb;',
-    '  vec3 lit=door*(0.70+0.45*smoothstep(0.0,0.95,uv.y));',
-    '  lit+=u_light*caus*0.10*u_rise;',
-    '  lit*=1.0-0.50*exp(-pow((e-dx)/0.045,2.0));',
+    '  float wave=0.038*sin(uv.y*10.5+0.45+t*0.16)+0.016*sin(uv.y*21.0-1.30-t*0.11)+0.007*sin(uv.y*42.0+2.10);',
+    '  float off=u_off;',
+    '  float xl=0.5-off+wave;',
+    '  float xr=0.5+off+wave;',
+    '  float aa=0.0018;',
+    '  float mL=smoothstep(xl+aa,xl-aa,uv.x);',
+    '  float mR=smoothstep(xr-aa,xr+aa,uv.x);',
+    '  float water=clamp(mL+mR,0.0,1.0);',
+    '  vec2 tuvL=vec2(min(uv.x+off,0.5),uv.y);',
+    '  vec2 tuvR=vec2(max(uv.x-off,0.5),uv.y);',
+    '  vec3 dL=texture2D(u_tex,clamp(tuvL,vec2(0.001),vec2(0.999))).rgb;',
+    '  vec3 dR=texture2D(u_tex,clamp(tuvR,vec2(0.001),vec2(0.999))).rgb;',
+    '  vec3 door=mix(dR,dL,step(uv.x,0.5));',
+    '  vec3 lit=door*(0.72+0.42*smoothstep(0.0,0.95,uv.y));',
+    '  lit+=u_light*caus*0.09*u_rise;',
+    '  lit*=1.0-0.22*(exp(-pow((uv.x-xl)/0.014,2.0))+exp(-pow((uv.x-xr)/0.014,2.0)));',
     '  vec3 fin=mix(col,lit,u_hasTex);',
-    '  fin+=u_light*edge*0.50+u_accent*edge*0.15;',
+    '  float edge=(exp(-pow((uv.x-xl)/0.007,2.0))+exp(-pow((uv.x-xr)/0.007,2.0)))*clamp(u_open*4.0,0.0,1.0);',
+    '  fin+=u_light*edge*0.55+u_accent*edge*0.18;',
     '  gl_FragColor=vec4(fin,water*u_alpha);',
     '}'
   ].join('\n');
@@ -312,7 +317,7 @@
     lastT = t;
     var open = easeInOut(span(t, D.open[0], D.open[1]));
     var rise = easeInOut(span(t, D.rise[0], D.rise[1]));
-    var off = open * 0.95;
+    var off = open * 0.80;
     var tmix = texReadyAt ? Math.min(1, Math.max(0, (performance.now() - texReadyAt) / 450)) : 0;
     var out = span(t, D.fadeOut[0], D.fadeOut[1]);
     var alpha = 1 - out;
