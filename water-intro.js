@@ -27,8 +27,8 @@
 
   /* ---------------------------------------------------------------- styles */
   var CSS = [
-    'html.wi-on{overflow:hidden}',
-    'html.wi-on body>*:not(.wi){visibility:hidden}',
+    'html.wi-on{overflow:hidden;scrollbar-gutter:stable}',
+    'html.wi-hide body>*:not(.wi){visibility:hidden}',
     '.wi{position:fixed;inset:0;z-index:2147483000;background:transparent;',
     '  opacity:1;pointer-events:auto;-webkit-tap-highlight-color:transparent}',
     '.wi__c{position:absolute;inset:0;width:100%;height:100%;display:block}',
@@ -53,8 +53,9 @@
 
   /* hide the page until the water is painted (failsafe unhides after 6s) */
   html.classList.add('wi-on');
+  html.classList.add('wi-hide');
   setTimeout(function () {
-    if (!window.__wiPainted) html.classList.remove('wi-on');
+    if (!window.__wiPainted) { html.classList.remove('wi-on'); html.classList.remove('wi-hide'); }
   }, 6000);
 
   /* --------------------------------------------------------------- palette */
@@ -316,9 +317,9 @@
         (14 * (1 - le)).toFixed(2) + 'px,0)';
     }
 
-    if (!window.__wiPainted && t >= 0) {
+    if (!window.__wiPainted) {
       window.__wiPainted = true;
-      html.classList.remove('wi-on');
+      html.classList.remove('wi-hide');   /* the page may show behind the water now */
     }
     if (t >= D.fadeOut[1]) finish();
   }
@@ -330,6 +331,7 @@
     window.removeEventListener('resize', size);
     if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap);
     html.classList.remove('wi-on');
+    html.classList.remove('wi-hide');
     try { doc.dispatchEvent(new CustomEvent('wi:done')); } catch (e) {}
   }
 
